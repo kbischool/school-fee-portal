@@ -341,3 +341,9 @@ table.t tfoot td { font-weight: 700; background: var(--surface-2); }
   .print-only { display: block; }
   body.print-card .card:not(.print-target) { display: none; }
 }
+
+/* Links back to the main KBI Schools website and the KBI Portal */
+.kbi-links { display: grid; gap: 6px; margin-bottom: 12px; font-size: .85rem; }
+.kbi-links a { color: var(--muted); text-decoration: none; }
+.kbi-links a:hover { color: var(--text); text-decoration: underline; }
+.kbi-links--row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 16px 0 0; }
