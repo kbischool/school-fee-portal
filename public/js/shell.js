@@ -59,6 +59,7 @@ function mount(o, user, roleData) {
       <div class="brandrow"><img src="${LOGO}" alt="" width="40" height="42"><div><strong>KBIS Portal</strong><span>${roleName}</span></div></div>
       <nav aria-label="Sections"><ul class="nav">${navHtml}</ul></nav>
       <div class="sidebar-foot">
+        <div class="kbi-links" aria-label="Other KBI Schools services"><a href="https://kbischools.com.ng/">KBI Schools website</a><a href="https://kbischools.com.ng/portal/">KBI Portal: attendance &amp; results</a><a href="https://kbischools.com.ng/documents.html">Documents &amp; forms</a></div>
         <div class="who"><b title="${esc(name)}">${esc(name)}</b><span class="muted">${esc(user.email || '')}</span><br><span class="rolepill">${roleName}</span></div>
         <div class="toolbar"><button class="btn btn-sm" id="themeBtn" aria-label="Switch colour theme"></button><button class="btn btn-sm btn-ghost" id="logoutBtn">${icon('out')} Log out</button></div>
       </div>
