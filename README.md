@@ -3,7 +3,7 @@
 **The fee and school-information portal of Knowledge Base International Schools.**
 Parents see their child's fees, payments and what to collect. School staff see who has paid and who owes. The owner sees the whole school's financial health and runs the data imports.
 
-Live site: <https://school-fee-portal-4f0e6.web.app/>
+Live site: <https://fees.kbischools.com.ng/> (also reachable at <https://school-fee-portal-4f0e6.web.app/>)
 
 > This is a private school system. The code is public-quality, but **the data lives in Firebase, not in this repository**. Keep this repository **private** and never commit spreadsheets, exports or keys (see [SECURITY.md](SECURITY.md)).
 
