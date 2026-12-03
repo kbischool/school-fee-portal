@@ -6,7 +6,7 @@ Everything here is clicking in the [Firebase console](https://console.firebase.g
 **Build → Authentication → Sign-in method**: *Email/Password* **Enabled**; *Google* **Enabled** (set the support email to yours).
 
 ## 2. Authorised domains
-**Authentication → Settings → Authorised domains** must contain `school-fee-portal-4f0e6.web.app` and `school-fee-portal-4f0e6.firebaseapp.com`. Add your own domain here too if you ever connect one. Without this, Google sign-in and password-reset emails fail.
+**Authentication → Settings → Authorised domains** must contain `fees.kbischools.com.ng`, `school-fee-portal-4f0e6.web.app` and `school-fee-portal-4f0e6.firebaseapp.com`. Any new custom domain must be added here too, and to the browser API key's website restrictions in Google Cloud. Without this, Google sign-in and password-reset emails fail.
 
 ## 3. Your owner account
 The owner view appears for the account that has a document in the Firestore collection **`owners`** whose ID is that account's user ID. Nobody can create this from the website — only you, here.
