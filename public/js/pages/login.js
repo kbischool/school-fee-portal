@@ -17,6 +17,15 @@ document.querySelectorAll('.pwt').forEach((b) => { b.innerHTML = icon('eye'); b.
   const i = document.getElementById(b.dataset.for), show = i.type === 'password'; i.type = show ? 'text' : 'password';
   b.innerHTML = icon(show ? 'eyeoff' : 'eye'); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); b.setAttribute('aria-pressed', String(show)); }); });
 
+// Role choice only changes the wording. Which kind of code it is gets decided by the same check as before.
+const roleWords = { parent: { ph: 'e.g. ADEBAN1001', help: 'The code the school gave for your child.' }, staff: { ph: 'Staff code', help: 'The staff code you were given by the school owner.' } };
+document.querySelectorAll('input[name="claimRole"]').forEach((r) => r.addEventListener('change', () => {
+  const w = roleWords[r.value]; if (!r.checked) return;
+  $('#claimCode').placeholder = w.ph; const h = $('#claimCode').parentElement.querySelector('.muted.small'); if (h) h.textContent = w.help;
+}));
+document.querySelectorAll('[data-caps-for]').forEach((h) => { const i = document.getElementById(h.dataset.capsFor);
+  const upd = (e) => { h.hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
+  i.addEventListener('keydown', upd); i.addEventListener('keyup', upd); i.addEventListener('blur', () => { h.hidden = true; }); });
 const HINTS = { claim: 'New here? Enter the code the school gave you and choose your own email and password. You only do this once.', login: 'Already set up? Log in with your email and password.' };
 function setMode(m) { mode = m; $('#modeHint').textContent = HINTS[m]; [...modeTabs.children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m))); loginForm.hidden = m !== 'login'; claimForm.hidden = m !== 'claim'; forgotForm.hidden = true; clear(); }
 modeTabs.addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });

@@ -29,15 +29,41 @@ function openAddChild(parent, onAddChild) {
   });
 }
 
+const TAB_HASH = { now: 'fees', history: 'history', pay: 'payments', collect: 'collect' };
+const hashToTab = () => Object.keys(TAB_HASH).find((k) => TAB_HASH[k] === location.hash.replace('#', '')) || null;
+const TAB_ICON = { now: 'wallet', history: 'clock', pay: 'paid', collect: 'book' };
+
+/** The first thing a parent reads: what is owed, in plain words, and what to do next. Uses only the record already loaded. */
+function summaryHtml(rec, cfg) {
+  const due = rec.due || 0, paid = rec.paid || 0, bal = rec.balance || 0;
+  const pctPaid = due > 0 ? Math.min(100, Math.round((paid / due) * 100)) : 0;
+  let label = 'Balance', figure = money(Math.max(bal, 0)), sentence = '';
+  if (rec.status === 'paid') { label = 'This term'; figure = 'All paid ✓'; sentence = 'Thank you. Nothing is owed for this term.'; }
+  else if (rec.status === 'over') { label = 'Overpaid by'; figure = money(Math.abs(bal)); sentence = `Payments recorded are ${money(Math.abs(bal))} more than this term’s fees. Please ask the school office about the difference.`; }
+  else if (rec.status === 'nofee') { label = 'This term'; figure = 'No fee recorded'; sentence = 'The school has not recorded a fee for this term.'; }
+  else if (rec.status === 'part') sentence = `You have paid ${pctPaid}% of this term’s fees; ${money(bal)} remains.`;
+  else sentence = `No payment has been recorded for this term yet; ${money(bal)} is due.`;
+  const how = bal > 0
+    ? (cfg && cfg.paymentInstructions
+      ? `<div class="pay-how"><h3>How to pay</h3><p class="pre-line">${esc(cfg.paymentInstructions)}</p></div>`
+      : '<p class="small muted">To pay or to confirm a payment, please contact the school office.</p>')
+    : '';
+  return `<section class="summary" aria-label="Fee summary"><p class="summary-label">${esc(label)}</p><p class="summary-figure num">${esc(figure)}</p><p class="summary-text">${esc(sentence)}</p>${how}
+    <details class="status-help no-print"><summary>What do these words mean?</summary><dl>
+      <dt>Part-paid</dt><dd>Some of this term’s fees have been paid and some is still owed.</dd>
+      <dt>Overpaid</dt><dd>The payments recorded are more than the fees for the term.</dd>
+      <dt>No fee</dt><dd>The school has not recorded a fee for this term.</dd></dl></details></section>`;
+}
+
 export async function parentView({ el, parent, onAddChild }) {
   const ids = parent.linkedStudents || [];
-  if (!ids.length) { el.innerHTML = `<div class="card">${empty('No child linked yet', 'Add your child’s code to see their fees.', 'users')}<div style="text-align:center"><button class="btn btn-primary" id="addKid">Add a child</button></div></div>`; el.querySelector('#addKid').onclick = () => openAddChild(parent, onAddChild); return; }
+  if (!ids.length) { el.innerHTML = `<div class="card">${empty('No child linked yet', 'Add your child’s code to see their fees.', 'users')}<div class="center-link"><button class="btn btn-primary" id="addKid">Add a child</button></div></div>`; el.querySelector('#addKid').onclick = () => openAddChild(parent, onAddChild); return; }
 
   const cfg = await getConfig();
   const kids = (await Promise.all(ids.map(async (id) => ({ id, s: await getStudent(id).catch(() => null) })))).filter((k) => k.s);
   if (!kids.length) { el.innerHTML = `<div class="card">${empty('We could not find your child’s record', 'Please contact the school office.', 'alert')}</div>`; return; }
 
-  let cur = kids[0].id, tab = 'now', sel = null;
+  let cur = kids[0].id, tab = hashToTab() || 'now', sel = null, focusTab = false;
   const state = new Map();
   async function load(id) {
     if (state.has(id)) return state.get(id);
@@ -51,12 +77,12 @@ export async function parentView({ el, parent, onAddChild }) {
 
   if (el._ac) el._ac.abort();
   const ac = (el._ac = new AbortController());
-  el.innerHTML = `<div id="kidbar" class="no-print"></div><div id="panel" style="margin-top:16px"></div>`;
+  el.innerHTML = `<div id="kidbar" class="no-print"></div><div id="panel" class="panel-gap"></div>`;
   const panel = el.querySelector('#panel'), kidbar = el.querySelector('#kidbar');
 
   async function paint() {
     const v = await load(cur);
-    kidbar.innerHTML = `<div class="chips">${kids.map((k) => `<button class="chip" data-kid="${esc(k.id)}" aria-pressed="${k.id === cur}" style="${k.id === cur ? 'border-color:var(--primary);background:var(--primary-soft);font-weight:650' : ''}">${esc(k.s.name.split(' ').slice(1).join(' ') || k.s.name)}</button>`).join('')}
+    kidbar.innerHTML = `<div class="chips">${kids.map((k) => `<button class="chip${k.id === cur ? ' is-on' : ''}" data-kid="${esc(k.id)}" aria-pressed="${k.id === cur}">${esc(k.s.name.split(' ').slice(1).join(' ') || k.s.name)}</button>`).join('')}
       <button class="chip" id="addKid">${icon('users')} Add another child</button></div>`;
     const latest = v.records[v.records.length - 1];
     if (!sel || !v.records.find((r) => r.id === sel)) sel = latest && latest.id;
@@ -66,9 +92,10 @@ export async function parentView({ el, parent, onAddChild }) {
     if (tab === 'now') {
       body = !rec ? `<div class="card">${empty('No fees recorded yet', 'Fee details will appear here once the school has published them.')}</div>` : `
       <div class="card stack"><div class="child-head">
-        <div style="flex:1;min-width:200px"><div class="muted small">${esc(rec.session)} · ${termLabel(rec.term)}</div><h2>${esc(v.s.name)}</h2><div class="muted">${esc(rec.class || v.s.class || '')}</div></div>
+        <div class="child-id"><div class="muted small">${esc(rec.session)} · ${termLabel(rec.term)}</div><h2>${esc(v.s.name)}</h2><div class="muted">${esc(rec.class || v.s.class || '')}</div></div>
         ${badge(rec.status)}${ringHtml(rec.paid, rec.due, rec.balance <= 0)}</div>
-        ${v.records.length > 1 ? `<div class="field no-print" style="margin:0;max-width:300px"><label for="recSel">Session and term</label><select id="recSel">${[...v.records].reverse().map((r) => `<option value="${esc(r.id)}" ${r.id === rec.id ? 'selected' : ''}>${esc(r.session)} · ${termLabel(r.term)}</option>`).join('')}</select></div>` : ''}
+        ${summaryHtml(rec, cfg)}
+        ${v.records.length > 1 ? `<div class="field no-print field--compact"><label for="recSel">Session and term</label><select id="recSel">${[...v.records].reverse().map((r) => `<option value="${esc(r.id)}" ${r.id === rec.id ? 'selected' : ''}>${esc(r.session)} · ${termLabel(r.term)}</option>`).join('')}</select></div>` : ''}
         ${rec.discountRate ? `<div class="msg info">${Math.round(rec.discountRate * 100)}% tuition discount applied.</div>` : ''}
         ${ledgerHtml(rec)}
         <div class="toolbar no-print"><button class="btn btn-sm" id="print">${icon('print')} Print statement</button></div></div>`;
@@ -85,16 +112,25 @@ export async function parentView({ el, parent, onAddChild }) {
         ${(cat.stationery || []).length ? `<div class="ledger">${cat.stationery.map((i) => `<div class="ledger-row"><span>${esc(i.item)}</span><b class="num">× ${esc(i.qty)}</b></div>`).join('')}</div>` : '<p class="muted">No list yet.</p>'}</div></div>
       <p class="muted small">Class: ${esc(cat.class || '')}. Collect these from the school office.</p>`;
     }
-    panel.innerHTML = `<div class="seg no-print" role="tablist" style="margin-bottom:16px">${TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>${body}`;
+    const tablist = `<div class="seg seg--spaced no-print" role="tablist" aria-label="Sections">${TABS.map(([k, l]) => `<button role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k === tab}" aria-controls="tabpanel" tabindex="${k === tab ? 0 : -1}">${l}</button>`).join('')}</div>`;
+    const bnav = `<nav class="pbnav no-print" aria-label="Sections">${TABS.map(([k, l]) => `<button type="button" data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${icon(TAB_ICON[k])}<span>${l}</span></button>`).join('')}</nav>`;
+    panel.innerHTML = `${tablist}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-${tab}" tabindex="-1">${body}</div>${bnav}`;
     labelCells(panel);
+    if (focusTab) { focusTab = false; const sel2 = panel.querySelector('.seg [aria-selected="true"]'); if (sel2 && getComputedStyle(sel2.parentElement).display !== 'none') sel2.focus(); }
   }
 
   el.addEventListener('click', async (e) => {
     const k = e.target.closest('[data-kid]'); if (k) { cur = k.dataset.kid; sel = null; tab = 'now'; paint(); return; }
-    const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; paint(); return; }
+    const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; focusTab = true; try { history.replaceState(null, '', '#' + TAB_HASH[tab]); } catch (err) { /* ignore */ } paint(); return; }
     const r = e.target.closest('tr[data-rec]'); if (r) { sel = r.dataset.rec; tab = 'now'; paint(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (e.target.closest('#print')) window.print();
     if (e.target.closest('#addKid')) openAddChild(parent, onAddChild);
+  }, { signal: ac.signal });
+  el.addEventListener('keydown', (e) => {
+    const t = e.target.closest('.seg [role="tab"]'); if (!t) return;
+    const keys = ['now', 'history', 'pay', 'collect'], i = keys.indexOf(t.dataset.t);
+    let to = -1; if (e.key === 'ArrowRight') to = (i + 1) % keys.length; else if (e.key === 'ArrowLeft') to = (i + keys.length - 1) % keys.length; else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = keys.length - 1;
+    if (to > -1) { e.preventDefault(); tab = keys[to]; focusTab = true; try { history.replaceState(null, '', '#' + TAB_HASH[tab]); } catch (err) { /* ignore */ } paint(); }
   }, { signal: ac.signal });
   el.addEventListener('change', (e) => { if (e.target.id === 'recSel') { sel = e.target.value; paint(); } }, { signal: ac.signal });
   paint();

@@ -23,11 +23,15 @@ export async function importView({ el }) {
   const state = { files: [], items: [], currentSession: cur.session || '', plan: null };
 
   el.innerHTML = `<div class="page-head"><div><h2>Import data</h2><p>Upload your Excel files here. Nothing is run on your computer, and existing parent codes are kept.</p></div></div>
+  <ol class="stepper" id="stepper" aria-label="Import progress"><li>Upload</li><li>Review</li><li>Import</li></ol>
   <div id="step" class="stack"></div>`;
+  const setStep = (n) => el.querySelectorAll('#stepper li').forEach((li, i) => { li.classList.toggle('is-done', i < n - 1); if (i === n - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  setStep(1);
   const step = el.querySelector('#step');
 
   // ------------------------------------------------------------ step 1
   function pick() {
+    setStep(1);
     step.innerHTML = `<div class="drop" id="drop"><p style="font-size:1.05rem"><b>Drop your Excel files here</b></p><p class="muted">Fee sheets (2022-2023_FEE.xlsx …), SALARY.xlsx, STOCKS.xlsx, INVOICE.xlsx. You can choose several at once.</p>
       <label class="btn btn-primary" for="file">${icon('upload')} Choose files</label><input id="file" type="file" accept=".xlsx,.xlsm" multiple class="sr-only"></div>
       <div class="msg info">Tip: import the <b>newest session first</b> (for example 2026/2027), then older ones. Only the term you choose is replaced; everything else stays as it is. Importing every session at once uses about 7,000 database writes, within the free daily limit of 20,000.</div><div id="err"></div>`;
@@ -92,6 +96,7 @@ export async function importView({ el }) {
 
   // ------------------------------------------------------------ step 2
   function review() {
+    setStep(2);
     const groups = [['fee', 'Fee sheets'], ['pay', 'Payment logs'], ['salary', 'Salary'], ['stock', 'Stock'], ['invoice', 'Invoice'], ['grid', 'Remittance and stipends'], ['skip', 'Not imported']];
     step.innerHTML = `<div class="card stack"><div class="field" style="max-width:320px;margin:0"><label for="cs">Which session is the current one?</label>
         <select id="cs">${[...new Set([...state.sessions, state.currentSession].filter(Boolean))].map((s) => `<option ${s === state.currentSession ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -122,6 +127,7 @@ export async function importView({ el }) {
   }
 
   function showPlan() {
+    setStep(2);
     const { plan } = state, r = plan.report;
     const sess = Object.entries(r.sessions).sort().reverse();
     const unmatched = r.payments.reduce((s, p) => s + p.unmatched, 0);
@@ -140,6 +146,7 @@ export async function importView({ el }) {
 
   // ------------------------------------------------------------ step 4
   async function run(btn) {
+    setStep(3);
     btn.disabled = true;
     step.insertAdjacentHTML('afterbegin', `<div class="card" id="prog"><p><b id="plabel">Starting…</b></p><div class="progress"><i id="pbar" style="width:2%"></i></div></div>`);
     try {

@@ -345,5 +345,72 @@ table.t tfoot td { font-weight: 700; background: var(--surface-2); }
 /* Links back to the main KBI Schools website and the KBI Portal */
 .kbi-links { display: grid; gap: 6px; margin-bottom: 12px; font-size: .85rem; }
 .kbi-links a { color: var(--muted); text-decoration: none; }
-.kbi-links a:hover { color: var(--text); text-decoration: underline; }
+.kbi-links a:hover { color: var(--ink); text-decoration: underline; }
 .kbi-links--row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 16px 0 0; }
+
+/* ---------- Parent pages (moved out of parent-dashboard.html) ---------- */
+.p-top { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.p-top > div { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+.p-top img { width: 36px; height: 38px; object-fit: contain; }
+.p-top .t { flex: 1; min-width: 0; } .p-top .t b { display: block; font: 700 1rem var(--font-display); } .p-top .t span { font-size: .78rem; color: var(--muted); }
+.p-main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+.hello h1 { font-size: 1.5rem; } .hello p { color: var(--muted); margin: 4px 0 16px; }
+.panel-gap { margin-top: 16px; }
+.seg--spaced { margin-bottom: 16px; }
+.chip.is-on { border-color: var(--primary); background: var(--primary-soft); font-weight: 650; }
+.child-id { flex: 1; min-width: 200px; }
+.field--compact { margin: 0; max-width: 300px; }
+.pre-line { white-space: pre-line; }
+.mode-hint { margin: 0 0 16px; }
+.help-line { text-align: center; margin: 18px 0 0; }
+
+/* Fee summary: the first thing a parent reads */
+.summary { padding: 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.summary-label { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.summary-figure { margin: 2px 0 6px; font: 700 clamp(1.8rem, 6vw, 2.4rem)/1.1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.summary-text { margin: 0 0 8px; font-size: 1rem; color: var(--ink); }
+.pay-how { margin: 12px 0 4px; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.pay-how h3 { font-size: .95rem; margin: 0 0 4px; }
+.status-help { margin-top: 10px; font-size: .88rem; }
+.status-help summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--primary-strong); font-weight: 600; }
+.status-help dt { font-weight: 700; margin-top: 6px; } .status-help dd { margin: 0; color: var(--ink-2); }
+
+/* Parent bottom navigation (phones). The top tabs keep working everywhere else. */
+.pbnav { display: none; }
+@media (max-width: 640px) {
+  .seg--spaced { display: none; }
+  .pbnav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; inset: auto 0 0 0; z-index: 45; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .pbnav button { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 56px; border: 0; background: none; color: var(--muted); font: 600 .68rem var(--font-text); cursor: pointer; }
+  .pbnav button[aria-current="page"] { color: var(--primary-strong); }
+  .pbnav svg { width: 22px; height: 22px; }
+  .p-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media print { .pbnav { display: none !important; } }
+
+/* Staff search icon on phones */
+.search-toggle { display: none; }
+@media (max-width: 860px) {
+  .search-toggle { display: inline-grid; margin-left: auto; }
+  .topbar.search-open .global-search { display: block; position: absolute; left: var(--space-4); right: var(--space-4); top: calc(100% + 4px); width: auto; z-index: 45; }
+}
+
+/* Login helpers */
+.rolechoice { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 10px; margin: 0 0 14px; }
+.rolechoice legend { font-size: .85rem; font-weight: 600; padding: 0 6px; }
+.rolechoice label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.rolechoice input { width: 20px; height: 20px; min-height: 0; accent-color: var(--primary); }
+.capshint { display: block; margin-top: 4px; font-size: .82rem; font-weight: 600; color: var(--warn, #9a5b00); }
+.capshint::before { content: "⚠ "; }
+
+/* Import stepper (numbers and words, never colour alone) */
+.stepper { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; counter-reset: s; }
+.stepper li { counter-increment: s; flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; font-size: .9rem; color: var(--muted); background: var(--surface); }
+.stepper li::before { content: counter(s) ". "; }
+.stepper li[aria-current="step"] { border-color: var(--primary); color: var(--primary-strong); background: var(--primary-soft); }
+.stepper li.is-done { color: var(--ink-2); } .stepper li.is-done::after { content: " ✓"; }
+
+.login-title { font-size: 1.5rem; }
+.center-link { text-align: center; margin: 10px 0 0; }
+.right-link { text-align: right; margin: 10px 0 0; }
+.upper { text-transform: uppercase; }
+.btn-block { width: 100%; }

@@ -68,7 +68,7 @@ function mount(o, user, roleData) {
       <header class="topbar">
         <img class="mobile-brand" src="${LOGO}" alt="KBIS" width="34" height="36">
         <h1 id="pageTitle">Portal</h1>
-        ${o.search ? `<div class="search global-search" role="search">${icon('search', '')}<input id="gsearch" type="search" placeholder="Find a student…" aria-label="Find a student" autocomplete="off"><div id="gresults" class="card pad-0" hidden style="position:absolute;top:50px;left:0;right:0;z-index:60;max-height:340px;overflow:auto"></div></div>` : ''}
+        ${o.search ? `<button class="btn btn-sm btn-icon search-toggle" id="searchToggle" type="button" aria-label="Find a student" aria-expanded="false" aria-controls="gsearch">${icon('search')}</button>` : ''}${o.search ? `<div class="search global-search" role="search">${icon('search', '')}<input id="gsearch" type="search" placeholder="Find a student…" aria-label="Find a student" autocomplete="off"><div id="gresults" class="card pad-0" hidden style="position:absolute;top:50px;left:0;right:0;z-index:60;max-height:340px;overflow:auto"></div></div>` : ''}
       </header>
       <main id="main" class="content" tabindex="-1"></main>
     </div>
@@ -111,6 +111,12 @@ function mount(o, user, roleData) {
       box.innerHTML = hits.length
         ? hits.map((s) => `<a class="who-cell" style="display:block;padding:10px 14px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line)" href="#/students/${encodeURIComponent(s.id)}"><b>${esc(s.name)}</b><span>${esc(s.class || '')}${s.alumni ? ' · past student' : ''}</span></a>`).join('')
         : `<div class="muted" style="padding:12px 14px">No student found</div>`;
+    });
+    const toggle = $('#searchToggle'), bar = $('.topbar');
+    if (toggle) toggle.addEventListener('click', () => {
+      const open = bar.classList.toggle('search-open');
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) input.focus(); else box.hidden = true;
     });
     input.addEventListener('input', run);
     document.addEventListener('click', (e) => { if (!e.target.closest('.global-search')) box.hidden = true; });

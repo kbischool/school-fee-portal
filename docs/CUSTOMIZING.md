@@ -18,3 +18,8 @@ Edit files in GitHub Desktop (or the GitHub web editor), commit on a branch, ope
 1. Create `public/js/views/my-screen.js` exporting `async function myScreen({ el })` that fills `el.innerHTML`.
 2. Import it and add a `nav` item and a `routes` entry in the dashboard page.
 3. If it reads a new Firestore collection, add a rule for it in `firestore.rules` (everything not listed is denied) and a test in `tests/rules`.
+
+
+## Telling parents how to pay (optional)
+
+The parent Fees tab can show a "How to pay" box when a balance is owed. It appears only if the config document `config/app` in Firestore has a text field called `paymentInstructions`. Leave the field empty or missing and the box is hidden (parents are told to contact the school office instead). Write the text exactly as parents should read it; line breaks are kept and nothing is treated as HTML. Never put anything in it that is not already public to parents.

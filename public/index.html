@@ -16,35 +16,39 @@
 <body>
 <main class="auth-page" id="main">
 <div class="auth-card">
-  <div class="crest"><img src="assets/logo.png" alt="" width="52" height="55"><div><div class="eyebrow">Knowledge Base International Schools</div><h1 style="font-size:1.5rem">Fee portal</h1></div></div>
+  <div class="crest"><img src="assets/logo.png" alt="" width="52" height="55"><div><div class="eyebrow">Knowledge Base International Schools</div><h1 class="login-title">Fee portal</h1></div></div>
   <div class="seg" id="modeTabs" role="tablist" aria-label="Log in or first time"><button role="tab" data-mode="claim" aria-selected="false">First time? Start here</button><button role="tab" data-mode="login" aria-selected="true">Log in</button></div>
-  <p class="muted small" id="modeHint" style="margin:0 0 16px"></p>
+  <p class="muted small mode-hint" id="modeHint"></p>
   <div id="msgBox" role="alert" aria-live="assertive"></div>
 
   <form id="loginForm" novalidate>
     <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" required autocomplete="username" inputmode="email"></div>
-    <div class="field"><label for="loginPassword">Password</label><div class="pw"><input type="password" id="loginPassword" required autocomplete="current-password" ><button type="button" class="btn btn-icon pwt" data-for="loginPassword" aria-label="Show password" aria-pressed="false"></button></div></div>
-    <button type="submit" class="btn btn-primary" style="width:100%">Log in</button>
-    <p style="text-align:right;margin:10px 0 0"><button type="button" class="link-btn" id="forgotLink">Forgot password?</button></p>
+    <div class="field"><label for="loginPassword">Password</label><div class="pw"><input type="password" id="loginPassword" required autocomplete="current-password" ><button type="button" class="btn btn-icon pwt" data-for="loginPassword" aria-label="Show password" aria-pressed="false"></button></div><span class="capshint" data-caps-for="loginPassword" hidden>Caps Lock is on</span></div>
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    <p class="right-link"><button type="button" class="link-btn" id="forgotLink">Forgot password?</button></p>
   </form>
 
   <form id="forgotForm" hidden>
     <div class="field"><label for="forgotEmail">Your account email</label><input type="email" id="forgotEmail" required autocomplete="username"><span class="muted small">We will email you a link to choose a new password.</span></div>
-    <button type="submit" class="btn btn-primary" style="width:100%">Send reset link</button>
-    <p style="text-align:center;margin:10px 0 0"><button type="button" class="link-btn" id="backLink">Back to log in</button></p>
+    <button type="submit" class="btn btn-primary btn-block">Send reset link</button>
+    <p class="center-link"><button type="button" class="link-btn" id="backLink">Back to log in</button></p>
   </form>
 
   <form id="claimForm" hidden>
-    <div class="field"><label for="claimCode">Your code</label><input type="text" id="claimCode" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF1000" style="text-transform:uppercase"><span class="muted small">Parents: the code the school gave for your child. Staff: the staff code from the school owner.</span></div>
+    <fieldset class="rolechoice" id="roleChoice"><legend>I am…</legend>
+      <label><input type="radio" name="claimRole" value="parent" checked> A parent or guardian</label>
+      <label><input type="radio" name="claimRole" value="staff"> School staff</label>
+    </fieldset>
+    <div class="field"><label for="claimCode">Your code</label><input type="text" id="claimCode" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF1000" class="upper"><span class="muted small">Parents: the code the school gave for your child. Staff: the staff code from the school owner.</span></div>
     <div class="field"><label for="claimName">Your name</label><input type="text" id="claimName" required autocomplete="name"></div>
     <div class="field"><label for="claimEmail">Email</label><input type="email" id="claimEmail" required autocomplete="username" inputmode="email"></div>
-    <div class="field"><label for="claimPassword">Choose a password</label><div class="pw"><input type="password" id="claimPassword" required autocomplete="new-password" minlength="6"><button type="button" class="btn btn-icon pwt" data-for="claimPassword" aria-label="Show password" aria-pressed="false"></button></div></div>
-    <button type="submit" class="btn btn-primary" style="width:100%">Create my account</button>
+    <div class="field"><label for="claimPassword">Choose a password</label><div class="pw"><input type="password" id="claimPassword" required autocomplete="new-password" minlength="6"><button type="button" class="btn btn-icon pwt" data-for="claimPassword" aria-label="Show password" aria-pressed="false"></button></div><span class="capshint" data-caps-for="claimPassword" hidden>Caps Lock is on</span></div>
+    <button type="submit" class="btn btn-primary btn-block">Create my account</button>
   </form>
 
   <div class="divider">or</div>
-  <button class="btn" id="googleBtn" style="width:100%">Continue with Google</button>
-  <p class="muted small" style="text-align:center;margin:18px 0 0">Having trouble? Please contact the school office.</p>
+  <button class="btn btn-block" id="googleBtn">Continue with Google</button>
+  <p class="muted small help-line">Having trouble? Please contact the school office. Parents sign in with the code the school gave for their child; staff use the staff code from the owner.</p>
   <nav class="kbi-links kbi-links--row" aria-label="Other KBI Schools services"><a href="https://kbischools.com.ng/">School website</a><a href="https://kbischools.com.ng/portal/">KBI Portal</a><a href="https://kbischools.com.ng/documents.html">Documents &amp; forms</a></nav>
 </div>
 </main>
