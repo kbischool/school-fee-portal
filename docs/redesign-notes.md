@@ -44,6 +44,6 @@ Everything here is UI only. No change to `firestore.rules`, auth, parent-code cl
 `npm run test:unit`: 6 of 6 pass. Parent view smoke-tested in jsdom with stubbed data (tab from URL, summary text, how-to-pay box, bottom nav, collected ticks). Password strength checked with a script. **Not run:** `test:rules` (needs Java), `test:e2e` (needs a browser), Lighthouse, screenshots. Please run `npm run test:e2e` before merging and check the parent page at 360 px.
 
 ## Open questions for the owner (defaults applied)
-1. Payment instructions text for parents (none shown until set).
+1. Bank accounts are now shown to parents with a balance (Wema Bank 0123987925 and Moniepoint MFB 8126909498, both in the name Techbase Consultant Services; edit `public/js/pay-info.js`). The narration advice (child's full name and class) is a suggestion; the school should confirm it.
 3. Shared accent colour (sky blue stays).
 4. Wording: "Balance" vs "Still to pay"; "Import data" vs "Upload fee sheet" (unchanged).

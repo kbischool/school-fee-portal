@@ -23,3 +23,7 @@ Edit files in GitHub Desktop (or the GitHub web editor), commit on a branch, ope
 ## Telling parents how to pay (optional)
 
 The parent Fees tab can show a "How to pay" box when a balance is owed. It appears only if the config document `config/app` in Firestore has a text field called `paymentInstructions`. Leave the field empty or missing and the box is hidden (parents are told to contact the school office instead). Write the text exactly as parents should read it; line breaks are kept and nothing is treated as HTML. Never put anything in it that is not already public to parents.
+
+### Bank accounts shown to parents
+
+The accounts live in `public/js/pay-info.js` (the `PAY_ACCOUNTS` list: bank, account number, account name). Edit that file to add, remove or change an account, then publish. They appear on the parent Fees tab only when a balance is owed, each with a "Copy number" button. The `paymentInstructions` field described above is optional extra text shown above the accounts. Note that this file is part of the public site code, so anyone who views the page source could read the account numbers; they are payment destinations, not secrets.

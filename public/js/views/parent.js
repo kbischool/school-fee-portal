@@ -1,9 +1,10 @@
 // Parent portal: one calm page per child — this term, history, payments, what to collect.
-import { esc, money, fmtDate, termLabel, badge, icon, empty, toast, openModal, withLoading, labelCells } from '../ui.js';
+import { copyText, esc, money, fmtDate, termLabel, badge, icon, empty, toast, openModal, withLoading, labelCells } from '../ui.js';
 import { getStudent, getRecords, getStudentPayments, getParentCatalog, getConfig } from '../data.js';
 import { ledgerHtml, ringHtml, historyTable, paymentsTable, dedupePayments } from './common.js';
 import { linkAdditionalStudentCode } from '../auth.js';
 import { sessionKey } from '../import/util.js';
+import { PAY_ACCOUNTS } from '../pay-info.js';
 
 /** Older data (before sessions were imported) lived on students/{id}.terms — still shown if that is all there is. */
 function legacyRecords(student, cfg) {
@@ -49,10 +50,13 @@ function summaryHtml(rec, cfg) {
   else if (rec.status === 'nofee') { label = 'This term'; figure = 'No fee recorded'; sentence = 'The school has not recorded a fee for this term.'; }
   else if (rec.status === 'part') sentence = `You have paid ${pctPaid}% of this term’s fees; ${money(bal)} remains.`;
   else sentence = `No payment has been recorded for this term yet; ${money(bal)} is due.`;
+  const accounts = PAY_ACCOUNTS.map((a) => `<li class="pay-acct"><b>${esc(a.bank)}</b><span class="num pay-num">${esc(a.number)}</span><span class="muted small">${esc(a.name)}</span><button type="button" class="btn btn-sm no-print" data-copy="${esc(a.number)}" aria-label="Copy ${esc(a.bank)} account number">Copy number</button></li>`).join('');
   const how = bal > 0
-    ? (cfg && cfg.paymentInstructions
-      ? `<div class="pay-how"><h3>How to pay</h3><p class="pre-line">${esc(cfg.paymentInstructions)}</p></div>`
-      : '<p class="small muted">To pay or to confirm a payment, please contact the school office.</p>')
+    ? `<div class="pay-how"><h3>How to pay</h3>
+        ${cfg && cfg.paymentInstructions ? `<p class="pre-line">${esc(cfg.paymentInstructions)}</p>` : ''}
+        ${PAY_ACCOUNTS.length ? `<p class="small muted">Pay into either account by bank transfer:</p><ul class="pay-list">${accounts}</ul>
+        <p class="small">Please put your child’s full name and class in the transfer narration so the payment can be matched. After paying, contact the school office to confirm your payment.</p>` : '<p class="small muted">To pay or to confirm a payment, please contact the school office.</p>'}
+      </div>`
     : '';
   return `<section class="summary" aria-label="Fee summary"><p class="summary-label">${esc(label)}</p><p class="summary-figure num">${esc(figure)}</p><p class="summary-text">${esc(sentence)}</p>${how}
     <details class="status-help no-print"><summary>What do these words mean?</summary><dl>
@@ -143,6 +147,7 @@ export async function parentView({ el, parent, onAddChild }) {
     const k = e.target.closest('[data-kid]'); if (k) { cur = k.dataset.kid; sel = null; tab = 'now'; paint(); return; }
     const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; focusTab = true; try { history.replaceState(null, '', '#' + TAB_HASH[tab]); } catch (err) { /* ignore */ } paint(); return; }
     const r = e.target.closest('tr[data-rec]'); if (r) { sel = r.dataset.rec; tab = 'now'; paint(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const cp = e.target.closest('[data-copy]'); if (cp) { copyText(cp.dataset.copy); return; }
     if (e.target.closest('#print')) window.print();
     if (e.target.closest('#addKid')) openAddChild(parent, onAddChild);
   }, { signal: ac.signal });

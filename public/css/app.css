@@ -439,3 +439,8 @@ table.t tfoot td { font-weight: 700; background: var(--surface-2); }
 .collect-row { cursor: pointer; min-height: 44px; align-items: center; }
 .collect-row input { width: 20px; height: 20px; min-height: 0; margin-right: 8px; accent-color: var(--primary); vertical-align: middle; }
 @media print { .mini-sum { display: none !important; } }
+
+.pay-list { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 8px; }
+.pay-acct { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.pay-acct b { grid-column: 1; } .pay-num { grid-column: 1; font: 700 1.25rem/1.2 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.pay-acct .muted { grid-column: 1; } .pay-acct .btn { grid-column: 2; grid-row: 1 / span 3; }
