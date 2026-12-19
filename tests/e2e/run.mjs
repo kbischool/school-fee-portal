@@ -64,6 +64,7 @@ console.log('\nLogin page');
   ok((await text(page)).includes('Fee portal'), 'login page renders');
   ok(await page.isVisible('#claimForm') && !(await page.$('#roleTabs')), 'first-time visitors land on the First time form; no parent/staff switch');
   await shot(page, 'login-desktop');
+  await page.fill('#claimPassword', 'short'); ok(/at least 8|Too short/.test(await page.textContent('.pwmeter')), 'login: password meter asks for 8 characters');
   await page.click('[data-mode=login]'); await page.fill('#loginEmail', 'parent@test.dev'); await page.fill('#loginPassword', 'wrong'); await page.click('#loginForm [type=submit]');
   await page.waitForSelector('.msg.error'); ok(/did not match/.test(await text(page)), 'wrong password shows a friendly message');
   await page.fill('#loginPassword', 'pw'); await page.click('#loginForm [type=submit]');
@@ -176,9 +177,12 @@ for (const [w, h, theme, tag] of [[390, 800, 'light', 'mobile'], [1280, 800, 'da
   ok(/Hello, Pat/.test(t), `[${tag}] greets the parent`);
   ok(await page.$$eval('[data-kid]', (b) => b.length) === 2, `[${tag}] child switcher lists both children`);
   ok(/Paid|Fully paid|Part-paid|Not paid/.test(t), `[${tag}] shows fee status`);
+  ok(!!(await page.$('.summary .summary-figure')), `[${tag}] parent sees the balance summary first`);
+  ok((await page.isVisible('.pbnav')) === (w <= 640), `[${tag}] bottom navigation shows on phones only`);
   await shot(page, `parent-fees-${tag}`);
   for (const k of ['history', 'pay', 'collect']) {
-    await page.click(`[data-t=${k}]`); await settle(page);
+    await page.locator(`[data-t=${k}]:visible`).first().click(); await settle(page);
+    ok(await page.evaluate((h) => location.hash === h, { history: '#history', pay: '#payments', collect: '#collect' }[k]), `[${tag}] parent ${k} tab is kept in the URL`);
     t = await text(page); ok(!/Something went wrong/.test(t) && !SECRETS.some((s) => t.includes(s)), `[${tag}] parent ${k} tab`);
     ok(await noOverflow(page), `[${tag}] parent ${k} has no sideways scroll`);
     await shot(page, `parent-${k}-${tag}`);
