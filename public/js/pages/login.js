@@ -1,6 +1,7 @@
 import { db, doc, getDoc } from '../firebase.js';
 import { getUserRole, claimParentCode, claimAdminCode, loginEmail, loginGoogle, linkGoogleUserWithCode, watchAuthState, resetPassword, HOME } from '../auth.js';
 import { icon, esc, openModal, withLoading } from '../ui.js';
+import { attachMeter, MIN_PASSWORD } from '../pw-meter.js';
 const $ = (s) => document.querySelector(s);
 const modeTabs = $('#modeTabs'), loginForm = $('#loginForm'), claimForm = $('#claimForm'), forgotForm = $('#forgotForm'), msgBox = $('#msgBox');
 let mode = 'login';
@@ -26,6 +27,7 @@ document.querySelectorAll('input[name="claimRole"]').forEach((r) => r.addEventLi
 document.querySelectorAll('[data-caps-for]').forEach((h) => { const i = document.getElementById(h.dataset.capsFor);
   const upd = (e) => { h.hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
   i.addEventListener('keydown', upd); i.addEventListener('keyup', upd); i.addEventListener('blur', () => { h.hidden = true; }); });
+attachMeter($('#claimPassword'));
 const HINTS = { claim: 'New here? Enter the code the school gave you and choose your own email and password. You only do this once.', login: 'Already set up? Log in with your email and password.' };
 function setMode(m) { mode = m; $('#modeHint').textContent = HINTS[m]; [...modeTabs.children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m))); loginForm.hidden = m !== 'login'; claimForm.hidden = m !== 'claim'; forgotForm.hidden = true; clear(); }
 modeTabs.addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
@@ -38,7 +40,7 @@ function friendly(err) {
   if (/invalid-credential|wrong-password/.test(m)) return 'Email or password did not match. Try again, or use “First time” if this is your first login.';
   if (/user-not-found/.test(m)) return 'No account found with that email. If this is your first login, use the “First time” tab.';
   if (/email-already-in-use/.test(m)) return 'An account already exists with that email. Try logging in instead.';
-  if (/weak-password/.test(m)) return 'Please choose a password with at least 6 characters.';
+  if (/weak-password/.test(m)) return 'Please choose a password with at least 8 characters.';
   if (/too-many-requests/.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
   if (/network/.test(m)) return 'No internet connection. Check your network and try again.';
   return esc(m.replace('Firebase: ', '').replace(/\(auth\/.*\)\.?/, '').trim());
@@ -60,6 +62,7 @@ claimForm.addEventListener('submit', async (e) => {
   e.preventDefault(); clear();
   await withLoading(claimForm.querySelector('[type=submit]'), async () => {
     try {
+      if ($('#claimPassword').value.length < MIN_PASSWORD) { msg('Please choose a password with at least 8 characters.'); return; }
       const a = [$('#claimCode').value, $('#claimEmail').value.trim(), $('#claimPassword').value, $('#claimName').value.trim()];
       if (await isParentCode(a[0])) { await claimParentCode(a[0], a[1], a[2], a[3]); go('parent'); }
       else { await claimAdminCode(a[0], a[1], a[2], a[3]); go('admin'); }

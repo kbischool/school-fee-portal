@@ -11,7 +11,7 @@ themeBtn.onclick = () => { const t = dark() ? 'light' : 'dark'; document.documen
 $('#out').onclick = async () => { await logout(); location.replace('index.html'); };
 
 const app = $('#app');
-app.innerHTML = skeleton(3);
+app.innerHTML = skeleton('ledger');
 watchAuthState(async (user) => {
   if (!user) { location.replace('index.html'); return; }
   let r;
@@ -23,7 +23,7 @@ watchAuthState(async (user) => {
   $('#who').textContent = r.data.email || 'Parent';
   const show = async (reload) => {
     if (reload) { clearCache(); const again = await getUserRole(user.uid); r = again; }
-    app.innerHTML = skeleton(3);
+    app.innerHTML = skeleton('ledger');
     try { await parentView({ el: app, parent: { ...r.data, uid: user.uid }, onAddChild: (reload) => show(reload === true) }); }
     catch (err) { console.error(err); app.innerHTML = `<div class="card">${empty('Something went wrong', 'Check your internet connection and refresh the page.', 'alert')}</div>`; }
   };

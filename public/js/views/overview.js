@@ -40,18 +40,29 @@ export async function overviewView({ el, query }) {
     const trend = ledgers.map((l) => { const x = totalsOf(l.rows); return { label: `${l.session.slice(2, 4)}/${l.session.slice(7)} T${l.term}`, value: x.paid, value2: x.due, name2: 'Billed' }; });
     const debtors = [...L.rows].filter((r) => r.bal > 0).sort((a, b) => b.bal - a.bal).slice(0, 8);
 
-    body.innerHTML = `
+    // headline: this term's collection rate, change against the previous imported term (only if there is one), and what needs attention
+    const idx = ledgers.indexOf(L), prev = idx > 0 ? ledgers[idx - 1] : null;
+    const prevT = prev ? totalsOf(prev.rows) : null, prevRate = prevT ? pct(prevT.paid, prevT.due) : null;
+    const delta = prevRate === null ? '' : (() => { const d = Math.round((rate - prevRate) * 10) / 10; return `<span class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)} points vs ${esc(prev.session)} ${termLabel(prev.term)}</span>`; })();
+    const lagging = classes.filter((c) => c.due > 0 && c.paid < c.due).sort((a, b) => pct(a.paid, a.due) - pct(b.paid, b.due)).slice(0, 3);
+    const hero = `<section class="card hero-metric reveal" aria-label="Collection at a glance">
+      <p class="summary-label">Collection rate · ${esc(session)} · ${termLabel(term)}</p>
+      <p class="summary-figure num">${rate}%</p>
+      <div class="progress ${rate >= 100 ? 'done' : ''}"><i style="width:${Math.min(100, rate)}%"></i></div>
+      <p class="summary-text">${money(t.paid)} collected of ${money(t.due)} expected; ${money(t.owed)} still to receive. ${delta}</p>
+      ${lagging.length ? `<div class="attention"><h3>Needs attention</h3><ul>${lagging.map((c) => `<li><b>${esc(c.label)}</b>: ${pct(c.paid, c.due)}% collected, ${money(c.owed)} owed</li>`).join('')}</ul></div>` : ''}
+    </section>`;
+    body.innerHTML = hero + `
     <div class="grid cols-4 keep2 reveal">
       ${statCard('Total expected', money(t.due), { sub: `${t.count} students billed`, tone: 'info' })}
       ${statCard('Total paid', money(t.paid), { sub: `${rate}% collected`, tone: 'ok' })}
       ${statCard('To be received', money(t.owed), { sub: `${t.status.part + t.status.unpaid} students owing`, tone: t.owed ? 'bad' : 'ok' })}
-      ${statCard('Collection rate', rate + '%', { sub: `<div class="progress ${rate >= 100 ? 'done' : ''}" style="margin-top:6px"><i style="width:${Math.min(100, rate)}%"></i></div>` })}
+      ${statCard('Discounts given', money(t.disc), { sub: t.arrears ? `Arrears brought forward ${money(t.arrears)}` : 'on tuition' })}
     </div>
     <div class="grid cols-4 keep2">
       ${statCard('Fully paid', t.status.paid + t.status.over, { sub: 'students' })}
       ${statCard('Part-paid', t.status.part, { sub: 'students' })}
       ${statCard('Not paid', t.status.unpaid, { sub: 'students' })}
-      ${statCard('Discounts given', money(t.disc), { sub: t.arrears ? `Arrears brought forward ${money(t.arrears)}` : 'on tuition' })}
     </div>
     <div class="grid cols-2" style="align-items:start">
       <div class="card"><div class="card-head"><h3>Payment status</h3></div>${statusBar(t.status)}</div>

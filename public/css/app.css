@@ -414,3 +414,28 @@ table.t tfoot td { font-weight: 700; background: var(--surface-2); }
 .right-link { text-align: right; margin: 10px 0 0; }
 .upper { text-transform: uppercase; }
 .btn-block { width: 100%; }
+
+/* Password meter */
+.pwmeter { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: .82rem; color: var(--ink-2); }
+.pwbar { display: inline-flex; gap: 3px; } .pwbar i { width: 28px; height: 6px; border-radius: 3px; background: var(--line); } .pwbar i.on { background: var(--primary); }
+
+/* Loading skeleton presets */
+.sk-stat { height: 84px; } .sk-row { height: 44px; margin: 6px 0; } .sk-summary { height: 150px; }
+
+/* Admin tiles and owner headline */
+.admin-status { margin-top: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.tile { display: grid; gap: 2px; align-content: start; padding: 14px; min-height: 96px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: inherit; text-decoration: none; }
+.tile:hover { border-color: var(--primary); } .tile svg { width: 22px; height: 22px; color: var(--primary); } .tile b { font-size: 1rem; } .tile span { font-size: .82rem; color: var(--muted); }
+@media (min-width: 861px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hero-metric .progress { margin: 8px 0; }
+.delta { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: .82rem; border: 1px solid currentColor; }
+.delta.up { color: var(--ok, #1a7f4b); } .delta.down { color: var(--bad, #b3261e); }
+.attention h3 { font-size: .95rem; margin: 12px 0 4px; } .attention ul { margin: 0; padding-left: 18px; }
+
+/* Parent: sticky mini summary and collect checklist */
+.mini-sum { position: fixed; top: 58px; left: 0; right: 0; z-index: 39; display: flex; align-items: center; gap: 12px; justify-content: center; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-1); }
+.mini-sum[hidden] { display: none; }
+.collect-row { cursor: pointer; min-height: 44px; align-items: center; }
+.collect-row input { width: 20px; height: 20px; min-height: 0; margin-right: 8px; accent-color: var(--primary); vertical-align: middle; }
+@media print { .mini-sum { display: none !important; } }

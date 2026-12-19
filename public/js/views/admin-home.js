@@ -1,5 +1,5 @@
 // Administrator home: headcounts and shortcuts only. No school-wide money totals.
-import { esc, termLabel, statCard, empty, icon, money } from '../ui.js';
+import { esc, termLabel, statCard, statusBar, empty, icon, money } from '../ui.js';
 import { getLedgers, getCurrent } from '../data.js';
 
 export async function adminHomeView({ el, roleData }) {
@@ -19,13 +19,15 @@ export async function adminHomeView({ el, roleData }) {
     <a href="${link('unpaid')}" style="text-decoration:none;color:inherit">${statCard('Not paid yet', none, { sub: 'students', tone: 'bad' })}</a>
     <a href="${link('owing')}" style="text-decoration:none;color:inherit">${statCard('Still owing', part + none, { sub: 'students in total', tone: 'info' })}</a>
   </div>
+  <div class="card admin-status"><div class="card-head"><h3>Payment status (students)</h3></div>${statusBar({ paid: n((r) => r.st === 'paid'), over: n((r) => r.st === 'over'), part, unpaid: none })}</div>
+  <div class="tiles">
+    <a class="tile" href="#/students">${icon('users')}<b>Find a student</b><span>Search any student</span></a>
+    <a class="tile" href="${link('owing')}">${icon('alert')}<b>${part + none} owing</b><span>Students who are owing</span></a>
+    <a class="tile" href="${link('paid')}">${icon('check')}<b>${done} completed</b><span>Students who have completed</span></a>
+    <a class="tile" href="#/invoices">${icon('doc')}<b>New-student invoice</b><span>Raise an invoice</span></a>
+    <a class="tile" href="#/stock">${icon('box')}<b>Stock</b><span>Quantities on hand</span></a>
+  </div>
   <div class="grid cols-2" style="margin-top:16px">
-    <div class="card"><div class="card-head"><h3>Where to?</h3></div><div class="stack">
-      <a class="btn" href="#/students">${icon('users')} Find a student</a>
-      <a class="btn" href="${link('owing')}">${icon('alert')} Students who are owing</a>
-      <a class="btn" href="${link('paid')}">${icon('check')} Students who have completed</a>
-      <a class="btn" href="#/invoices">${icon('doc')} New-student invoice</a>
-      <a class="btn" href="#/stock">${icon('box')} Stock</a></div></div>
     <div class="card"><div class="card-head"><h3>Largest individual balances</h3><a class="small" href="${link('owing')}">See all</a></div>
       ${biggest.length ? `<div class="ledger">${biggest.map((r) => `<a class="ledger-row" style="text-decoration:none;color:inherit" href="#/students/${encodeURIComponent(r.id)}"><span>${esc(r.n)} <span class="muted small">· ${esc(r.c)}</span></span><span class="money num" style="color:var(--bad);font-weight:650">${money(r.bal)}</span></a>`).join('')}</div>` : '<p class="muted">Nobody owes anything this term.</p>'}</div>
   </div>`;

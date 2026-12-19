@@ -138,7 +138,7 @@ function mount(o, user, roleData) {
     $('#pageTitle').textContent = item.label;
     document.title = `${item.label} · KBIS Portal`;
     const my = ++token;
-    main.innerHTML = skeleton(3);
+    main.innerHTML = skeleton(k === 'overview' || k === 'home' ? 'dashboard' : 'table');
     try {
       const html = await o.routes[k]({ ...ctx, params, query: new URLSearchParams(queryPart || ''), el: main, isCurrent: () => my === token });
       if (my !== token) return;

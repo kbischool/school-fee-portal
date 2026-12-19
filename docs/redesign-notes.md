@@ -8,7 +8,7 @@ Everything here is UI only. No change to `firestore.rules`, auth, parent-code cl
 | `.kbi-links a:hover` uses undefined `--text` | True. Fixed (`--ink`) |
 | `theme-color` hard-coded | Partly true. The toggle already updated it; first load in dark mode did not. Fixed in `theme-boot.js` |
 | Inline `<style>` and `style=` attributes | True. All moved to `app.css` (one data-driven `width` on the import progress bar remains) |
-| Claim password `minlength="6"` | True (also on reset page). **Not changed**; owner decision |
+| Claim password `minlength="6"` | True (also on reset page). Owner approved: now **8**, with a strength meter |
 | `downloadCsv()` missing / no injection guard | False. It exists in `ui.js` and already neutralises `= + - @ tab CR` |
 | Staff have no search on phones | True. Fixed: search icon in the top bar opens the finder |
 | Parent page has no bottom navigation | True. Added at 640 px and below; top tabs still work |
@@ -28,17 +28,22 @@ Everything here is UI only. No change to `firestore.rules`, auth, parent-code cl
 
 **Housekeeping:** CSS moved out of HTML; `theme-color` follows the theme on first paint.
 
-## Deliberately not done (and why)
-- **Family summary strip across children:** needs every child's records at first load, which adds reads. Proposed separately.
-- **Owner overview re-ordering, charts tooltips/table toggle, payment "Suggested matches", admin home tiles, layout-matched skeleton presets, sticky mini-summary, statement redesign, collected tick-off, login split preview:** planned, not built. Each is UI-only but needs visual testing in a browser, which was not possible here.
-- **Password minimum 6 to 8 with strength meter:** owner decision, not changed.
+## Added in the second batch
+- Password minimum 8 on the claim and reset pages (checked in the page before Firebase is called) with a four-segment strength meter plus a text label. Firebase's own minimum is lower, so there is no conflict and no auth logic changed.
+- Parent: sticky mini-summary once the big card scrolls away; "To collect" checklist with "4 of 7 collected" (saved in this browser only, keyed by child id and a short hash of the item, never names or amounts, and labelled as not recorded by the school).
+- Owner overview: headline collection rate first, change against the previous imported term (only when one exists, shown with arrow and words), and "Needs attention" classes. The duplicate rate card was removed.
+- Admin home: tiles with headcounts only and a student-count status bar (no naira totals).
+- Layout-matched loading skeletons: `skeleton('dashboard' | 'table' | 'ledger')`.
+
+## Deliberately not done
+- **Family summary strip across children:** needs every child's records at first load, which adds reads. Propose separately.
+- **Suggested payment matches, chart tooltips and "view as table", login split preview, statement redesign:** not built. Suggested matches touch the payment-assignment screen, which the data-safety rules say to leave alone unless asked.
 - **WhatsApp or bursar link with prefilled child data:** not built (privacy).
 
 ## Tests run
-`npm run test:unit`: 6 of 6 pass. Fee summary wording checked for all five statuses with a script. **Not run:** `test:rules` (needs Java), `test:e2e` (needs a browser), Lighthouse, screenshots. Please run `npm run test:e2e` before merging and check the parent page at 360 px.
+`npm run test:unit`: 6 of 6 pass. Parent view smoke-tested in jsdom with stubbed data (tab from URL, summary text, how-to-pay box, bottom nav, collected ticks). Password strength checked with a script. **Not run:** `test:rules` (needs Java), `test:e2e` (needs a browser), Lighthouse, screenshots. Please run `npm run test:e2e` before merging and check the parent page at 360 px.
 
 ## Open questions for the owner (defaults applied)
 1. Payment instructions text for parents (none shown until set).
-2. Raise password minimum to 8? (unchanged)
 3. Shared accent colour (sky blue stays).
 4. Wording: "Balance" vs "Still to pay"; "Import data" vs "Upload fee sheet" (unchanged).

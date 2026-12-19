@@ -112,7 +112,12 @@ export function columnChart(series, { height = 180, format = moneyShort, color =
 
 export const empty = (title, text = '', ic = 'inbox') =>
   `<div class="empty">${icon(ic, '')}<h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
-export const skeleton = (n = 3) => `<div class="stack" aria-busy="true" aria-label="Loading">${Array.from({ length: n }, () => '<div class="sk sk-card"></div>').join('')}</div>`;
+const SK_PRESETS = {
+  dashboard: '<div class="sk sk-stat"></div>'.repeat(4).replace(/^/, '<div class="grid cols-4 keep2">') + '</div><div class="sk sk-card"></div><div class="sk sk-card"></div>',
+  table: '<div class="sk sk-line"></div>' + '<div class="sk sk-row"></div>'.repeat(7),
+  ledger: '<div class="sk sk-summary"></div><div class="sk sk-line"></div>' + '<div class="sk sk-row"></div>'.repeat(5)
+};
+export const skeleton = (n = 3) => typeof n === 'string' && SK_PRESETS[n] ? `<div class="stack" aria-busy="true" aria-label="Loading">${SK_PRESETS[n]}</div>` : `<div class="stack" aria-busy="true" aria-label="Loading">${Array.from({ length: n }, () => '<div class="sk sk-card"></div>').join('')}</div>`;
 
 // ------------------------------- feedback -------------------------------
 let toastHost;

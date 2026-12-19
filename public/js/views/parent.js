@@ -29,6 +29,12 @@ function openAddChild(parent, onAddChild) {
   });
 }
 
+/** "Collected" ticks live only in this browser, keyed by child id and a short hash of the item, never names or amounts. */
+const hashStr = (t) => { let h = 5381; for (const c of String(t)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+const colKey = (kid) => `kbis-collected:${kid}`;
+const readCol = (kid) => { try { return new Set(JSON.parse(localStorage.getItem(colKey(kid)) || '[]')); } catch (e) { return new Set(); } };
+const writeCol = (kid, set) => { try { localStorage.setItem(colKey(kid), JSON.stringify([...set])); } catch (e) { /* private mode */ } };
+
 const TAB_HASH = { now: 'fees', history: 'history', pay: 'payments', collect: 'collect' };
 const hashToTab = () => Object.keys(TAB_HASH).find((k) => TAB_HASH[k] === location.hash.replace('#', '')) || null;
 const TAB_ICON = { now: 'wallet', history: 'clock', pay: 'paid', collect: 'book' };
@@ -80,7 +86,9 @@ export async function parentView({ el, parent, onAddChild }) {
   el.innerHTML = `<div id="kidbar" class="no-print"></div><div id="panel" class="panel-gap"></div>`;
   const panel = el.querySelector('#panel'), kidbar = el.querySelector('#kidbar');
 
+  let miniIO = null;
   async function paint() {
+    if (miniIO) { miniIO.disconnect(); miniIO = null; }
     const v = await load(cur);
     kidbar.innerHTML = `<div class="chips">${kids.map((k) => `<button class="chip${k.id === cur ? ' is-on' : ''}" data-kid="${esc(k.id)}" aria-pressed="${k.id === cur}">${esc(k.s.name.split(' ').slice(1).join(' ') || k.s.name)}</button>`).join('')}
       <button class="chip" id="addKid">${icon('users')} Add another child</button></div>`;
@@ -105,17 +113,29 @@ export async function parentView({ el, parent, onAddChild }) {
       body = paymentsTable(v.pays);
     } else {
       const cat = v.cat;
+      const got = readCol(cur);
+      const total = ((cat && cat.textbooks) || []).length + ((cat && cat.stationery) || []).length;
+      const gotN = [...((cat && cat.textbooks) || []).map((t) => hashStr('t:' + t.title)), ...((cat && cat.stationery) || []).map((i) => hashStr('s:' + i.item))].filter((h) => got.has(h)).length;
       body = !cat || (!(cat.textbooks || []).length && !(cat.stationery || []).length) ? `<div class="card">${empty('Nothing listed yet', 'The school will publish the textbook and stationery lists for your child’s class here.', 'book')}</div>` : `
       <div class="grid cols-2"><div class="card"><div class="card-head"><h3>${icon('book')} Textbooks to collect</h3></div>
-        ${(cat.textbooks || []).length ? `<div class="ledger">${cat.textbooks.map((t) => `<div class="ledger-row"><span>${esc(t.title)}</span><span class="muted small">${esc(t.subject || '')}</span></div>`).join('')}</div>` : '<p class="muted">No textbooks listed.</p>'}</div>
+        ${(cat.textbooks || []).length ? `<div class="ledger">${cat.textbooks.map((t) => `<label class="ledger-row collect-row"><span><input type="checkbox" data-col="${hashStr('t:' + t.title)}" ${got.has(hashStr('t:' + t.title)) ? 'checked' : ''}> ${esc(t.title)}</span><span class="muted small">${esc(t.subject || '')}</span></label>`).join('')}</div>` : '<p class="muted">No textbooks listed.</p>'}</div>
       <div class="card"><div class="card-head"><h3>${icon('pencil')} Notebooks &amp; stationery</h3></div>
-        ${(cat.stationery || []).length ? `<div class="ledger">${cat.stationery.map((i) => `<div class="ledger-row"><span>${esc(i.item)}</span><b class="num">× ${esc(i.qty)}</b></div>`).join('')}</div>` : '<p class="muted">No list yet.</p>'}</div></div>
+        ${(cat.stationery || []).length ? `<div class="ledger">${cat.stationery.map((i) => `<label class="ledger-row collect-row"><span><input type="checkbox" data-col="${hashStr('s:' + i.item)}" ${got.has(hashStr('s:' + i.item)) ? 'checked' : ''}> ${esc(i.item)}</span><b class="num">× ${esc(i.qty)}</b></label>`).join('')}</div>` : '<p class="muted">No list yet.</p>'}</div></div>
+      <p class="muted small" id="colProgress">${gotN} of ${total} collected. Ticks are saved on this device only; the school has not recorded them.</p>
       <p class="muted small">Class: ${esc(cat.class || '')}. Collect these from the school office.</p>`;
     }
     const tablist = `<div class="seg seg--spaced no-print" role="tablist" aria-label="Sections">${TABS.map(([k, l]) => `<button role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k === tab}" aria-controls="tabpanel" tabindex="${k === tab ? 0 : -1}">${l}</button>`).join('')}</div>`;
     const bnav = `<nav class="pbnav no-print" aria-label="Sections">${TABS.map(([k, l]) => `<button type="button" data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${icon(TAB_ICON[k])}<span>${l}</span></button>`).join('')}</nav>`;
     panel.innerHTML = `${tablist}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-${tab}" tabindex="-1">${body}</div>${bnav}`;
     labelCells(panel);
+    const big = panel.querySelector('.summary');
+    if (big && rec && 'IntersectionObserver' in window) {
+      const mini = document.createElement('div'); mini.className = 'mini-sum no-print'; mini.hidden = true;
+      mini.innerHTML = `<b>${esc(v.s.name)}</b><span class="num">${rec.balance > 0 ? esc(money(rec.balance)) + ' due' : rec.balance < 0 ? 'Overpaid' : rec.status === 'nofee' ? 'No fee' : 'All paid ✓'}</span>${badge(rec.status)}`;
+      panel.appendChild(mini);
+      miniIO = new IntersectionObserver(([en]) => { mini.hidden = en.isIntersecting; });
+      miniIO.observe(big);
+    }
     if (focusTab) { focusTab = false; const sel2 = panel.querySelector('.seg [aria-selected="true"]'); if (sel2 && getComputedStyle(sel2.parentElement).display !== 'none') sel2.focus(); }
   }
 
@@ -131,6 +151,12 @@ export async function parentView({ el, parent, onAddChild }) {
     const keys = ['now', 'history', 'pay', 'collect'], i = keys.indexOf(t.dataset.t);
     let to = -1; if (e.key === 'ArrowRight') to = (i + 1) % keys.length; else if (e.key === 'ArrowLeft') to = (i + keys.length - 1) % keys.length; else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = keys.length - 1;
     if (to > -1) { e.preventDefault(); tab = keys[to]; focusTab = true; try { history.replaceState(null, '', '#' + TAB_HASH[tab]); } catch (err) { /* ignore */ } paint(); }
+  }, { signal: ac.signal });
+  el.addEventListener('change', (e) => {
+    const c = e.target.closest('input[data-col]'); if (!c) return;
+    const set = readCol(cur); if (c.checked) set.add(c.dataset.col); else set.delete(c.dataset.col); writeCol(cur, set);
+    const all = [...el.querySelectorAll('input[data-col]')], p = el.querySelector('#colProgress');
+    if (p) p.textContent = `${all.filter((x) => x.checked).length} of ${all.length} collected. Ticks are saved on this device only; the school has not recorded them.`;
   }, { signal: ac.signal });
   el.addEventListener('change', (e) => { if (e.target.id === 'recSel') { sel = e.target.value; paint(); } }, { signal: ac.signal });
   paint();
