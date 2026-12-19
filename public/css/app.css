@@ -444,3 +444,16 @@ table.t tfoot td { font-weight: 700; background: var(--surface-2); }
 .pay-acct { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
 .pay-acct b { grid-column: 1; } .pay-num { grid-column: 1; font: 700 1.25rem/1.2 var(--font-display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .pay-acct .muted { grid-column: 1; } .pay-acct .btn { grid-column: 2; grid-row: 1 / span 3; }
+
+/* Family summary */
+.family { margin-bottom: 16px; }
+.family-total { margin: 0 0 10px; font-size: .95rem; }
+.family-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.family-card { display: grid; gap: 4px; justify-items: start; padding: 12px; min-height: 44px; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: inherit; cursor: pointer; font: inherit; }
+.family-card.is-on { border-color: var(--primary); background: var(--primary-soft); }
+.family-card .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: .8rem; }
+.family-name { font-weight: 700; } .family-bal { font-weight: 700; font-variant-numeric: tabular-nums; }
+@media print { .family { display: none; } }
+
+.suggest { padding: 12px; border: 1px dashed var(--primary); border-radius: 12px; background: var(--primary-soft); display: grid; gap: 8px; }
+.suggest h3 { margin: 0; font-size: .95rem; }

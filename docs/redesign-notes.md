@@ -35,13 +35,16 @@ Everything here is UI only. No change to `firestore.rules`, auth, parent-code cl
 - Admin home: tiles with headcounts only and a student-count status bar (no naira totals).
 - Layout-matched loading skeletons: `skeleton('dashboard' | 'table' | 'ledger')`.
 
+## Added in the third batch
+- **Family summary (parents with 2+ children):** a card per child (initials, class, status, balance) and, when every child's latest record is the same term, a combined line ("₦144,000 paid of ₦200,000; ₦56,000 remains"). Tapping a card opens that child. **Reads:** this loads each child's fee records right after the page opens instead of on first tap. It uses the same cached reads the child tabs use, so a child's records are never read twice, and it only affects parents who have more than one child. Single-child parents see no change.
+- **Suggested payment matches (owner):** when assigning a payment, up to three students whose name words appear in the bank narration or label are shown above the search, each with the words that matched. Nothing is assigned until the owner taps a name; the assign step itself is unchanged. It uses the student list the screen already loads, so there are no new reads. Logic is in `public/js/suggest.js` with unit tests.
+
 ## Deliberately not done
-- **Family summary strip across children:** needs every child's records at first load, which adds reads. Propose separately.
-- **Suggested payment matches, chart tooltips and "view as table", login split preview, statement redesign:** not built. Suggested matches touch the payment-assignment screen, which the data-safety rules say to leave alone unless asked.
+- **Chart tooltips and "view as table", login split preview, statement redesign:** not built; they need visual testing in a browser.
 - **WhatsApp or bursar link with prefilled child data:** not built (privacy).
 
 ## Tests run
-`npm run test:unit`: 6 of 6 pass. Parent view smoke-tested in jsdom with stubbed data (tab from URL, summary text, how-to-pay box, bottom nav, collected ticks). Password strength checked with a script. **Not run:** `test:rules` (needs Java), `test:e2e` (needs a browser), Lighthouse, screenshots. Please run `npm run test:e2e` before merging and check the parent page at 360 px.
+`npm run test:unit`: 9 of 9 pass (6 importer, 3 payment-suggestion). Parent view smoke-tested in jsdom with stubbed data (tab from URL, summary text, how-to-pay box, bottom nav, collected ticks). Password strength checked with a script. **Not run:** `test:rules` (needs Java), `test:e2e` (needs a browser), Lighthouse, screenshots. Please run `npm run test:e2e` before merging and check the parent page at 360 px.
 
 ## Open questions for the owner (defaults applied)
 1. Bank accounts are now shown to parents with a balance (Wema Bank 0123987925 and Moniepoint MFB 8126909498, both in the name Techbase Consultant Services; edit `public/js/pay-info.js`). The narration advice (child's full name and class) is a suggestion; the school should confirm it.

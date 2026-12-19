@@ -87,13 +87,32 @@ export async function parentView({ el, parent, onAddChild }) {
 
   if (el._ac) el._ac.abort();
   const ac = (el._ac = new AbortController());
-  el.innerHTML = `<div id="kidbar" class="no-print"></div><div id="panel" class="panel-gap"></div>`;
+  el.innerHTML = `<div id="family" class="no-print"></div><div id="kidbar" class="no-print"></div><div id="panel" class="panel-gap"></div>`;
   const panel = el.querySelector('#panel'), kidbar = el.querySelector('#kidbar');
 
+  /* Family summary (only for parents with 2+ children): the latest record of each child, using the same cached reads the child tabs use. */
+  const fam = new Map();
+  const famEl = el.querySelector('#family');
+  const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+  function renderFamily() {
+    if (kids.length < 2 || fam.size < kids.length) { famEl.innerHTML = ''; return; }
+    const lat = kids.map((k) => ({ k, r: fam.get(k.id) }));
+    const same = lat.every((x) => x.r) && lat.every((x) => x.r.session === lat[0].r.session && x.r.term === lat[0].r.term);
+    const due = lat.reduce((a, x) => a + ((x.r && x.r.due) || 0), 0), paid = lat.reduce((a, x) => a + ((x.r && x.r.paid) || 0), 0), owed = lat.reduce((a, x) => a + Math.max((x.r && x.r.balance) || 0, 0), 0);
+    famEl.innerHTML = `<section class="family" aria-label="All your children">
+      ${same ? `<p class="family-total"><b>All ${kids.length} children · ${esc(lat[0].r.session)} · ${termLabel(lat[0].r.term)}</b><br>${money(paid)} paid of ${money(due)}${owed > 0 ? `; <span class="num">${money(owed)}</span> remains` : '; nothing owed'}.</p>` : ''}
+      <div class="family-cards">${lat.map(({ k, r }) => `<button type="button" class="family-card${k.id === cur ? ' is-on' : ''}" data-fam-kid="${esc(k.id)}" aria-pressed="${k.id === cur}"><span class="avatar" aria-hidden="true">${esc(initials(k.s.name))}</span><span class="family-name">${esc(k.s.name)}</span><span class="muted small">${esc((r && r.class) || k.s.class || '')}</span>${r ? badge(r.status) : ''}<span class="num family-bal">${r ? (r.balance > 0 ? esc(money(r.balance)) + ' due' : r.balance < 0 ? 'Overpaid' : r.status === 'nofee' ? 'No fee' : 'All paid ✓') : 'No fees yet'}</span></button>`).join('')}</div></section>`;
+  }
+  async function loadFamily() {
+    if (kids.length < 2) return;
+    await Promise.all(kids.map(async (k) => { let r = await getRecords(k.id).catch(() => []); if (!r.length) r = legacyRecords(k.s, cfg); fam.set(k.id, r[r.length - 1] || null); }));
+    renderFamily();
+  }
   let miniIO = null;
   async function paint() {
     if (miniIO) { miniIO.disconnect(); miniIO = null; }
     const v = await load(cur);
+    renderFamily();
     kidbar.innerHTML = `<div class="chips">${kids.map((k) => `<button class="chip${k.id === cur ? ' is-on' : ''}" data-kid="${esc(k.id)}" aria-pressed="${k.id === cur}">${esc(k.s.name.split(' ').slice(1).join(' ') || k.s.name)}</button>`).join('')}
       <button class="chip" id="addKid">${icon('users')} Add another child</button></div>`;
     const latest = v.records[v.records.length - 1];
@@ -144,6 +163,7 @@ export async function parentView({ el, parent, onAddChild }) {
   }
 
   el.addEventListener('click', async (e) => {
+    const fk = e.target.closest('[data-fam-kid]'); if (fk) { cur = fk.dataset.famKid; sel = null; tab = 'now'; paint(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const k = e.target.closest('[data-kid]'); if (k) { cur = k.dataset.kid; sel = null; tab = 'now'; paint(); return; }
     const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; focusTab = true; try { history.replaceState(null, '', '#' + TAB_HASH[tab]); } catch (err) { /* ignore */ } paint(); return; }
     const r = e.target.closest('tr[data-rec]'); if (r) { sel = r.dataset.rec; tab = 'now'; paint(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -165,4 +185,5 @@ export async function parentView({ el, parent, onAddChild }) {
   }, { signal: ac.signal });
   el.addEventListener('change', (e) => { if (e.target.id === 'recSel') { sel = e.target.value; paint(); } }, { signal: ac.signal });
   paint();
+  loadFamily();
 }

@@ -3,6 +3,7 @@
 import { esc, money, fmtDate, termLabel, statCard, empty, openModal, toast, icon, debounce, downloadCsv, withLoading } from '../ui.js';
 import { getLedgers, getCurrent, getPaymentsFor, getAllStudents, clearCache } from '../data.js';
 import { db, doc, setDoc, updateDoc } from '../firebase.js';
+import { suggestStudents } from '../suggest.js';
 
 export async function paymentsView({ el, query }) {
   const [ledgers, cur] = await Promise.all([getLedgers(), getCurrent()]);
@@ -54,7 +55,9 @@ export async function paymentsView({ el, query }) {
     const p = pays.find((x) => x.id === pid);
     const students = await getAllStudents();
     const m = openModal({ title: 'Assign payment', subtitle: `${esc(money(p.amount))} · ${esc(p.label)} · ${fmtDate(p.date)}`,
-      body: `<div class="search">${icon('search', '')}<input id="aq" type="search" placeholder="Type the student's name" autocomplete="off"></div><div id="ar" class="stack"></div>` });
+      body: `<div class="search">${icon('search', '')}<input id="aq" type="search" placeholder="Type the student's name" autocomplete="off"></div><div id="sg" class="stack"></div><div id="ar" class="stack"></div>` });
+    const sug = suggestStudents(p, students);
+    m.el.querySelector('#sg').innerHTML = sug.length ? `<div class="suggest"><h3>Suggested matches</h3><p class="muted small">Based on the words in the bank narration. Check before you choose; nothing is assigned until you tap a name.</p>${sug.map((x) => `<button class="btn" style="justify-content:space-between" data-pick="${esc(x.s.id)}"><span>${esc(x.s.name)}</span><span class="muted small">${esc(x.s.class || '')} · matches ${esc(x.hit.join(', '))}</span></button>`).join('')}</div>` : '';
     const ar = m.el.querySelector('#ar');
     const show = debounce(() => {
       const n = m.el.querySelector('#aq').value.trim().toUpperCase();
@@ -63,7 +66,7 @@ export async function paymentsView({ el, query }) {
       ar.innerHTML = hits.map((s) => `<button class="btn" style="justify-content:space-between" data-pick="${esc(s.id)}"><span>${esc(s.name)}</span><span class="muted small">${esc(s.class || '')}</span></button>`).join('') || '<p class="muted small">No match.</p>';
     });
     m.el.querySelector('#aq').addEventListener('input', show); show();
-    ar.addEventListener('click', async (e) => {
+    m.el.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-pick]'); if (!b) return;
       await withLoading(b, async () => {
         try {

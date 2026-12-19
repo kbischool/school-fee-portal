@@ -176,6 +176,7 @@ for (const [w, h, theme, tag] of [[390, 800, 'light', 'mobile'], [1280, 800, 'da
   let t = await text(page);
   ok(/Hello, Pat/.test(t), `[${tag}] greets the parent`);
   ok(await page.$$eval('[data-kid]', (b) => b.length) === 2, `[${tag}] child switcher lists both children`);
+  await page.waitForSelector('.family-card'); ok(await page.$$eval('.family-card', (b) => b.length) === 2, `[${tag}] family summary shows both children`);
   ok(/Paid|Fully paid|Part-paid|Not paid/.test(t), `[${tag}] shows fee status`);
   ok(!!(await page.$('.summary .summary-figure')), `[${tag}] parent sees the balance summary first`);
   ok((await page.isVisible('.pbnav')) === (w <= 640), `[${tag}] bottom navigation shows on phones only`);
