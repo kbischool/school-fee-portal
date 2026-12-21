@@ -70,14 +70,14 @@ export async function overviewView({ el, query }) {
         ${debtors.length ? `<div class="ledger">${debtors.map((r) => `<a class="ledger-row" style="text-decoration:none;color:inherit" href="#/students/${encodeURIComponent(r.id)}"><span>${esc(r.n)} <span class="muted small">· ${esc(r.c)}</span></span><span class="money num" style="color:var(--bad);font-weight:650">${money(r.bal)}</span></a>`).join('')}</div>` : `<p class="muted">Nobody owes anything this term. ${icon('check')}</p>`}</div>
     </div>
     <div class="card"><div class="card-head"><h3>Collection by class</h3></div>
-      ${bars(classes.map((c) => ({ label: c.label, value: c.paid, max: Math.max(c.due, 1), display: `${pct(c.paid, c.due)}%`, tone: c.paid >= c.due ? 'ok' : '' })), { max: 1 })}
+      ${bars(classes.map((c) => ({ label: c.label, value: c.paid, max: Math.max(c.due, 1), display: `${pct(c.paid, c.due)}%`, tone: c.paid >= c.due ? 'ok' : '' })), { max: 1, valueName: 'Collected', caption: 'Collection by class' })}
     </div>
     <div class="card pad-0"><div class="card-head" style="padding:16px 16px 0"><h3>Summary by class</h3></div><div class="table-wrap" style="border:0"><table class="t cards"><thead><tr><th>Class</th><th class="r">Students</th><th class="r">Expected</th><th class="r">Paid</th><th class="r">To receive</th><th class="r">Collected</th><th class="r">Fully paid</th></tr></thead><tbody>
       ${classes.map((c) => `<tr><td data-l="Class"><b>${esc(c.label)}</b></td><td class="r num" data-l="Students">${c.n}</td><td class="r money num" data-l="Expected">${money(c.due)}</td><td class="r money num" data-l="Paid">${money(c.paid)}</td><td class="r money num" data-l="To receive">${money(c.owed)}</td><td class="r num" data-l="Collected">${pct(c.paid, c.due)}%</td><td class="r num" data-l="Fully paid">${c.full}/${c.n}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>All classes</td><td class="r num">${t.count}</td><td class="r money num">${money(t.due)}</td><td class="r money num">${money(t.paid)}</td><td class="r money num">${money(t.owed)}</td><td class="r num">${rate}%</td><td class="r num">${t.status.paid + t.status.over}/${t.count}</td></tr></tfoot></table></div></div>
     <div class="grid cols-2">
-      <div class="card"><div class="card-head"><h3>Where the fees come from</h3></div>${items.length ? bars(items.map(([k, v]) => ({ label: k, value: v, display: moneyShort(v) }))) : empty('No itemised fees')}</div>
-      <div class="card"><div class="card-head"><h3>Every term: billed vs collected</h3></div>${columnChart(trend, { pairs: true, color: 'var(--chart-4)', color2: 'var(--line-strong)' })}<div class="legend"><span><i style="background:var(--line-strong)"></i>Billed</span><span><i style="background:var(--chart-4)"></i>Collected</span></div></div>
+      <div class="card"><div class="card-head"><h3>Where the fees come from</h3></div>${items.length ? bars(items.map(([k, v]) => ({ label: k, value: v, display: moneyShort(v) })), { valueName: 'Amount', caption: 'Where the fees come from' }) : empty('No itemised fees')}</div>
+      <div class="card"><div class="card-head"><h3>Every term: billed vs collected</h3></div>${columnChart(trend, { pairs: true, name: 'Collected', caption: 'Fees billed and collected every term', color: 'var(--chart-4)', color2: 'var(--line-strong)' })}<div class="legend"><span><i style="background:var(--line-strong)"></i>Billed</span><span><i style="background:var(--chart-4)"></i>Collected</span></div></div>
     </div>`;
   }
   el.addEventListener('change', (e) => {

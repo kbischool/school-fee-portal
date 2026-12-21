@@ -39,12 +39,17 @@ Everything here is UI only. No change to `firestore.rules`, auth, parent-code cl
 - **Family summary (parents with 2+ children):** a card per child (initials, class, status, balance) and, when every child's latest record is the same term, a combined line ("₦144,000 paid of ₦200,000; ₦56,000 remains"). Tapping a card opens that child. **Reads:** this loads each child's fee records right after the page opens instead of on first tap. It uses the same cached reads the child tabs use, so a child's records are never read twice, and it only affects parents who have more than one child. Single-child parents see no change.
 - **Suggested payment matches (owner):** when assigning a payment, up to three students whose name words appear in the bank narration or label are shown above the search, each with the words that matched. Nothing is assigned until the owner taps a name; the assign step itself is unchanged. It uses the student list the screen already loads, so there are no new reads. Logic is in `public/js/suggest.js` with unit tests.
 
+## Added in the fourth batch
+- **Chart tooltips and "view as table":** every bar, column and status segment shows its exact value on hover, keyboard focus or tap (Esc or tapping elsewhere closes it). Each chart has a "View as table" button that swaps the chart for the same figures in a table. No new reads.
+- **Sign-in preview:** from 900px wide, a sample fee card sits beside the form, labelled "Sample only · not real figures" and hidden from screen readers. Phones do not show it.
+- **Printed statement:** printing now gives a one-page statement with the school name, address and contact, "Fee statement", print date, student, class, session and term, itemised lines, totals, balance, and the "How to pay" accounts while a balance is owed. School details are in `public/js/school-info.js`.
+- **Fix:** the "Caps Lock is on" hint no longer shows before anyone types.
+
 ## Deliberately not done
-- **Chart tooltips and "view as table", login split preview, statement redesign:** not built; they need visual testing in a browser.
 - **WhatsApp or bursar link with prefilled child data:** not built (privacy).
 
 ## Tests run
-`npm run test:unit`: 9 of 9 pass (6 importer, 3 payment-suggestion). Parent view smoke-tested in jsdom with stubbed data (tab from URL, summary text, how-to-pay box, bottom nav, collected ticks). Password strength checked with a script. **Not run:** `test:rules` (needs Java), `test:e2e` (needs a browser), Lighthouse, screenshots. Please run `npm run test:e2e` before merging and check the parent page at 360 px.
+`npm run test:unit`: 9 of 9 pass. `npm run test:e2e`: 173 of 173 pass, including new checks for chart tooltips and the table view, the sign-in preview (wide and phone) and the printed statement. `test:rules` was not run (needs Java).
 
 ## Open questions for the owner (defaults applied)
 1. Bank accounts are now shown to parents with a balance (Wema Bank 0123987925 and Moniepoint MFB 8126909498, both in the name Techbase Consultant Services; edit `public/js/pay-info.js`). The narration advice (child's full name and class) is a suggestion; the school should confirm it.

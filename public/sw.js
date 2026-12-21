@@ -2,7 +2,7 @@
 // Pages and scripts: network first, so a new deploy shows up on the very next visit;
 // the cached copy is only a fallback when there is no internet.
 // Firebase, Google and every other site: never touched, always live.
-const CACHE = 'kbis-portal-v5';
+const CACHE = 'kbis-portal-v6';
 const SHELL = ['index.html', 'css/fonts.css', 'css/app.css', 'js/theme-boot.js', 'assets/logo.png', 'manifest.json'];
 
 self.addEventListener('install', (e) => {

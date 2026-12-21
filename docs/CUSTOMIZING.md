@@ -27,3 +27,8 @@ The parent Fees tab can show a "How to pay" box when a balance is owed. It appea
 ### Bank accounts shown to parents
 
 The accounts live in `public/js/pay-info.js` (the `PAY_ACCOUNTS` list: bank, account number, account name). Edit that file to add, remove or change an account, then publish. They appear on the parent Fees tab only when a balance is owed, each with a "Copy number" button. The `paymentInstructions` field described above is optional extra text shown above the accounts. Note that this file is part of the public site code, so anyone who views the page source could read the account numbers; they are payment destinations, not secrets.
+
+
+## School details on the printed statement
+
+The name, address, phone and email printed at the top of the fee statement are in `public/js/school-info.js`.

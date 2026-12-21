@@ -1,7 +1,7 @@
 // Parent portal: one calm page per child — this term, history, payments, what to collect.
 import { copyText, esc, money, fmtDate, termLabel, badge, icon, empty, toast, openModal, withLoading, labelCells } from '../ui.js';
 import { getStudent, getRecords, getStudentPayments, getParentCatalog, getConfig } from '../data.js';
-import { ledgerHtml, ringHtml, historyTable, paymentsTable, dedupePayments } from './common.js';
+import { ledgerHtml, ringHtml, historyTable, paymentsTable, dedupePayments, statementHtml } from './common.js';
 import { linkAdditionalStudentCode } from '../auth.js';
 import { sessionKey } from '../import/util.js';
 import { PAY_ACCOUNTS } from '../pay-info.js';
@@ -122,7 +122,7 @@ export async function parentView({ el, parent, onAddChild }) {
     let body = '';
     if (tab === 'now') {
       body = !rec ? `<div class="card">${empty('No fees recorded yet', 'Fee details will appear here once the school has published them.')}</div>` : `
-      <div class="card stack"><div class="child-head">
+      <div class="card stack has-statement">${statementHtml(rec, v.s, PAY_ACCOUNTS)}<div class="child-head">
         <div class="child-id"><div class="muted small">${esc(rec.session)} · ${termLabel(rec.term)}</div><h2>${esc(v.s.name)}</h2><div class="muted">${esc(rec.class || v.s.class || '')}</div></div>
         ${badge(rec.status)}${ringHtml(rec.paid, rec.due, rec.balance <= 0)}</div>
         ${summaryHtml(rec, cfg)}

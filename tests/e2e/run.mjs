@@ -202,6 +202,44 @@ for (const [w, h, theme, tag] of [[390, 800, 'light', 'mobile'], [1280, 800, 'da
   await settle(page); ok(await page.$$eval('[data-kid]', (b) => b.length) === 1, 'add child by code links the child'); await ctx.close();
 }
 
+console.log('\nCharts, sign-in preview and printed statement');
+{
+  const { ctx, page } = await open({ uid: 'u-owner' });
+  await page.goto(BASE + '/owner-dashboard.html#/overview'); await settle(page);
+  const target = await page.$('[data-tip]'); ok(!!target, 'charts: marks carry a tooltip');
+  if (target) { await target.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await target.hover(); await page.waitForTimeout(200); ok(await page.isVisible('.tip') && (await page.textContent('.tip')).length > 3, 'charts: hovering a mark shows a tooltip with its value'); }
+  const tog = await page.$('[data-chart-toggle]'); ok(!!tog, 'charts: "View as table" is offered');
+  if (tog) {
+    await tog.click(); const box = await tog.evaluateHandle((b) => b.closest('[data-chart]'));
+    ok(await box.asElement().$eval('[data-chart-table]', (e) => !e.hidden && e.querySelectorAll('tbody tr').length > 0), 'charts: table shows rows of the same figures');
+    ok(await box.asElement().$eval('[data-chart-view]', (e) => e.hidden), 'charts: the chart is hidden while the table shows');
+    await tog.click(); ok(await box.asElement().$eval('[data-chart-table]', (e) => e.hidden), 'charts: toggles back to the chart');
+  }
+  await shot(page, 'owner-overview-charts'); await ctx.close();
+}
+{
+  const { ctx, page } = await open({ w: 1280, h: 800 }); await page.goto(BASE + '/index.html'); await settle(page);
+  ok(await page.isVisible('.auth-preview'), 'sign-in: sample preview shows on wide screens');
+  ok((await page.textContent('.auth-preview')).includes('not real figures'), 'sign-in: the preview says it is a sample');
+  ok(await page.$eval('.auth-preview', (e) => e.getAttribute('aria-hidden') === 'true'), 'sign-in: the preview is hidden from screen readers');
+  await shot(page, 'login-desktop-preview'); await ctx.close();
+}
+{
+  const { ctx, page } = await open({ w: 390, h: 844 }); await page.goto(BASE + '/index.html'); await settle(page);
+  ok(!(await page.isVisible('.auth-preview')), 'sign-in: no preview on phones'); await ctx.close();
+}
+{
+  const { ctx, page } = await open({ uid: 'u-parent' }); await page.goto(BASE + '/parent-dashboard.html'); await settle(page);
+  ok(!(await page.isVisible('.statement')), 'statement: not shown on screen');
+  await page.emulateMedia({ media: 'print' });
+  ok(await page.isVisible('.statement'), 'statement: shown when printing');
+  const t = await page.textContent('.statement');
+  ok(/Knowledge Base International Schools/.test(t) && /Fee statement/.test(t) && /Printed/.test(t) && /Total billed/.test(t) && /Balance/.test(t), 'statement: has school, title, date, totals and balance');
+  ok(!(await page.isVisible('.child-head')) && !(await page.isVisible('.p-top')), 'statement: screen controls are hidden when printing');
+  await page.pdf({ path: path.join(OUT, 'parent-statement.pdf'), format: 'A4' }); await page.emulateMedia({ media: 'screen' });
+  await ctx.close();
+}
+
 await browser.close(); server.close();
 console.log(`\n${checks - failures}/${checks} checks passed`);
 process.exit(failures ? 1 : 0);

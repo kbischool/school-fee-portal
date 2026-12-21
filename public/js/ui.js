@@ -75,26 +75,32 @@ export const icon = (name, cls = 'icon') => `<svg class="${cls}" viewBox="0 0 24
 export const statCard = (label, value, { sub = '', tone = '' } = {}) =>
   `<div class="card stat ${tone}"><div class="k">${esc(label)}</div><div class="v">${value}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
 
+/* Charts: every mark carries a data-tip (shown as a floating tooltip on hover, focus or tap) and every chart can be read as a table. */
+const dataTable = (cols, rows, caption) => `<div class="table-wrap"><table class="t"><caption class="sr-only">${esc(caption)}</caption><thead><tr>${cols.map((c, i) => `<th scope="col"${i ? ' class="r"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<td${i ? ' class="r num"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const chartBox = (view, table) => `<div class="chart-box" data-chart><div class="chart-tools no-print"><button type="button" class="link-btn" data-chart-toggle aria-pressed="false">View as table</button></div><div data-chart-view>${view}</div><div data-chart-table hidden>${table}</div></div>`;
+
 /** Horizontal bars: rows = [{label, value, max?, display, tone}] */
-export function bars(rows, { max } = {}) {
+export function bars(rows, { max, caption = 'Chart data', valueName = 'Value' } = {}) {
   const top = max || Math.max(1, ...rows.map((r) => r.max || r.value));
-  return `<div class="bars">${rows.map((r) => `
+  const view = `<div class="bars">${rows.map((r) => `
     <div class="bar-row"><span title="${esc(r.label)}">${esc(r.label)}</span>
-      <div class="bar-track" role="img" aria-label="${esc(r.label)}: ${esc(r.display)}"><div class="bar-fill ${r.tone || ''}" style="width:${Math.max(0, Math.min(100, ((r.value) / (r.max || top)) * 100)).toFixed(1)}%"></div></div>
+      <div class="bar-track" role="img" tabindex="0" data-tip="${esc(r.label)}: ${esc(r.display)}" aria-label="${esc(r.label)}: ${esc(r.display)}"><div class="bar-fill ${r.tone || ''}" style="width:${Math.max(0, Math.min(100, ((r.value) / (r.max || top)) * 100)).toFixed(1)}%"></div></div>
       <b class="num">${esc(r.display)}</b></div>`).join('')}</div>`;
+  return chartBox(view, dataTable(['Name', valueName], rows.map((r) => [r.label, r.display]), caption));
 }
 
 /** Stacked horizontal status bar from counts {paid,part,unpaid,over}. */
 export function statusBar(counts) {
   const items = [['paid', 'Fully paid', 'var(--ok)'], ['part', 'Part-paid', 'var(--chart-5)'], ['unpaid', 'Not paid', 'var(--bad)'], ['over', 'Overpaid', 'var(--info)']];
   const total = items.reduce((s, [k]) => s + (counts[k] || 0), 0) || 1;
-  return `<div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line)" role="img" aria-label="Payment status split">
-      ${items.map(([k, , c]) => (counts[k] ? `<i style="width:${(counts[k] / total) * 100}%;background:${c}"></i>` : '')).join('')}</div>
+  const view = `<div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line)" role="img" aria-label="Payment status split">
+      ${items.map(([k, l, c]) => (counts[k] ? `<i tabindex="0" data-tip="${l}: ${counts[k]} (${Math.round((counts[k] / total) * 100)}%)" style="width:${(counts[k] / total) * 100}%;background:${c}"></i>` : '')).join('')}</div>
     <div class="legend">${items.map(([k, l, c]) => `<span><i style="background:${c}"></i>${l}: <b class="num">${counts[k] || 0}</b></span>`).join('')}</div>`;
+  return chartBox(view, dataTable(['Status', 'Students', 'Share'], items.map(([k, l]) => [l, String(counts[k] || 0), `${Math.round(((counts[k] || 0) / total) * 100)}%`]), 'Payment status split'));
 }
 
 /** Simple responsive column chart. series=[{label, value}] */
-export function columnChart(series, { height = 180, format = moneyShort, color = 'var(--chart-1)', color2 = 'var(--line-strong)', pairs = false } = {}) {
+export function columnChart(series, { height = 180, format = moneyShort, color = 'var(--chart-1)', color2 = 'var(--line-strong)', pairs = false, name = 'Value', caption = 'Chart data' } = {}) {
   const W = 560, H = height, padL = 8, padB = 28, padT = 14;
   const max = Math.max(1, ...series.map((s) => Math.max(s.value, s.value2 || 0)));
   const n = series.length, slot = (W - padL * 2) / Math.max(n, 1), bw = Math.min(pairs ? 22 : 38, slot * (pairs ? .34 : .6));
@@ -103,11 +109,44 @@ export function columnChart(series, { height = 180, format = moneyShort, color =
   const cols = series.map((s, i) => {
     const cx = padL + slot * i + slot / 2;
     const a = pairs ? cx - bw - 1 : cx - bw / 2;
-    return `${pairs ? `<rect x="${cx + 1}" y="${y(s.value2 || 0)}" width="${bw}" height="${H - padB - y(s.value2 || 0)}" rx="4" fill="${color2}"><title>${esc(s.label)} · ${esc(s.name2 || '')}: ${esc(format(s.value2 || 0))}</title></rect>` : ''}
-      <rect x="${a}" y="${y(s.value)}" width="${bw}" height="${Math.max(0, H - padB - y(s.value))}" rx="4" fill="${color}"><title>${esc(s.label)}: ${esc(format(s.value))}</title></rect>
+    return `${pairs ? `<rect x="${cx + 1}" y="${y(s.value2 || 0)}" width="${bw}" height="${H - padB - y(s.value2 || 0)}" rx="4" fill="${color2}" tabindex="0" role="img" data-tip="${esc(s.label)} · ${esc(s.name2 || '')}: ${esc(format(s.value2 || 0))}" aria-label="${esc(s.label)} · ${esc(s.name2 || '')}: ${esc(format(s.value2 || 0))}"/>` : ''}
+      <rect x="${a}" y="${y(s.value)}" width="${bw}" height="${Math.max(0, H - padB - y(s.value))}" rx="4" fill="${color}" tabindex="0" role="img" data-tip="${esc(s.label)}${pairs ? ` · ${esc(name)}` : ''}: ${esc(format(s.value))}" aria-label="${esc(s.label)}${pairs ? ` · ${esc(name)}` : ''}: ${esc(format(s.value))}"/>
       <text x="${cx}" y="${H - 9}" text-anchor="middle">${esc(s.label)}</text>`;
   }).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chart">${lines}${cols}</svg>`;
+  const view = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(caption)}">${lines}${cols}</svg>`;
+  const head = pairs ? ['Period', name, series[0]?.name2 || 'Other'] : ['Period', name];
+  return chartBox(view, dataTable(head, series.map((s) => (pairs ? [s.label, format(s.value), format(s.value2 || 0)] : [s.label, format(s.value)])), caption));
+}
+
+/* ---- Chart behaviour, shared by every chart on every page ---- */
+let tipEl = null;
+function showTip(t) {
+  if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'tip'; tipEl.setAttribute('role', 'tooltip'); tipEl.hidden = true; document.body.appendChild(tipEl); }
+  tipEl.textContent = t.getAttribute('data-tip'); tipEl.hidden = false;
+  const r = t.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  const x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const y = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+  tipEl.style.left = `${x}px`; tipEl.style.top = `${y}px`;
+}
+const hideTip = () => { if (tipEl) tipEl.hidden = true; };
+if (typeof document !== 'undefined' && !window.__kbiCharts) {
+  window.__kbiCharts = true;
+  const tipOf = (e) => (e.target && e.target.closest ? e.target.closest('[data-tip]') : null);
+  document.addEventListener('pointerover', (e) => { const t = tipOf(e); if (t && e.pointerType !== 'touch') showTip(t); });
+  document.addEventListener('pointerout', (e) => { if (tipOf(e)) hideTip(); });
+  document.addEventListener('focusin', (e) => { const t = tipOf(e); if (t) showTip(t); });
+  document.addEventListener('focusout', hideTip);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
+  window.addEventListener('scroll', hideTip, true);
+  document.addEventListener('click', (e) => {
+    const tg = e.target.closest && e.target.closest('[data-chart-toggle]');
+    if (tg) {
+      const box = tg.closest('[data-chart]'), asTable = tg.getAttribute('aria-pressed') !== 'true';
+      box.querySelector('[data-chart-view]').hidden = asTable; box.querySelector('[data-chart-table]').hidden = !asTable;
+      tg.setAttribute('aria-pressed', String(asTable)); tg.textContent = asTable ? 'View as chart' : 'View as table'; hideTip(); return;
+    }
+    const t = tipOf(e); if (t) showTip(t); else hideTip();
+  });
 }
 
 export const empty = (title, text = '', ic = 'inbox') =>
