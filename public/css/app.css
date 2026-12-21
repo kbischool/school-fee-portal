@@ -400,6 +400,7 @@ table.t tfoot td { font-weight: 700; background: var(--surface-2); }
 .rolechoice label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .rolechoice input { width: 20px; height: 20px; min-height: 0; accent-color: var(--primary); }
 .capshint { display: block; margin-top: 4px; font-size: .82rem; font-weight: 600; color: var(--warn, #9a5b00); }
+.capshint[hidden] { display: none; }
 .capshint::before { content: "⚠ "; }
 
 /* Import stepper (numbers and words, never colour alone) */
@@ -457,3 +458,54 @@ table.t tfoot td { font-weight: 700; background: var(--surface-2); }
 
 .suggest { padding: 12px; border: 1px dashed var(--primary); border-radius: 12px; background: var(--primary-soft); display: grid; gap: 8px; }
 .suggest h3 { margin: 0; font-size: .95rem; }
+
+/* ---------- Charts: tooltip and table view ---------- */
+.tip { position: fixed; z-index: 90; max-width: min(260px, 90vw); padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 600 .8rem/1.3 var(--font-text); box-shadow: var(--shadow-2); pointer-events: none; }
+.tip[hidden] { display: none; }
+.chart-tools { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.chart-tools .link-btn { font-size: .8rem; }
+.chart-box [tabindex]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.chart rect[data-tip] { cursor: pointer; }
+.chart rect[data-tip]:hover { opacity: .85; }
+.chart-box .table-wrap { margin-top: 4px; }
+@media print { .chart-tools { display: none !important; } [data-chart-view] { display: block !important; } [data-chart-table] { display: none !important; } }
+
+/* ---------- Sign-in: sample preview on wide screens ---------- */
+.auth-preview { display: none; }
+@media (min-width: 900px) {
+  .auth-page { grid-template-columns: minmax(0, 440px) minmax(0, 400px); justify-content: center; column-gap: 56px; }
+  .auth-preview { display: grid; gap: var(--space-4); position: relative; align-self: center; }
+  .auth-preview .card { box-shadow: var(--shadow-2); }
+  .sample-tag { justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+}
+
+/* ---------- Printed fee statement ---------- */
+.statement { display: none; }
+@media print {
+  @page { margin: 16mm; }
+  .has-statement > *:not(.statement) { display: none !important; }
+  .chips, .p-top, .pbnav, .mini-sum, .family, .seg { display: none !important; }
+  .card.has-statement { border: 0; padding: 0; box-shadow: none; }
+  .statement { display: block !important; color: #000; font-size: 11pt; line-height: 1.45; }
+  .st-head { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 2px solid #000; }
+  .st-head img { width: 56px; height: auto; }
+  .st-school { flex: 1; }
+  .st-school h2 { margin: 0 0 2px; font-size: 15pt; }
+  .st-school p { margin: 0; font-size: 9.5pt; color: #333; }
+  .st-title { text-align: right; display: grid; }
+  .st-title b { font-size: 15pt; text-transform: uppercase; letter-spacing: .06em; }
+  .st-title span { font-size: 9.5pt; color: #333; }
+  .st-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin: 14px 0; }
+  .st-meta div { display: flex; gap: 8px; }
+  .st-meta dt { min-width: 64px; color: #444; }
+  .st-meta dd { margin: 0; font-weight: 700; }
+  .st-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  .st-table th { text-align: left; font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; padding: 6px 8px; border-bottom: 1.5px solid #000; }
+  .st-table th.r, .st-table td.r { text-align: right; }
+  .st-table td { padding: 6px 8px; border-bottom: 1px solid #bbb; }
+  .st-table tfoot td { font-weight: 700; border-bottom: 0; }
+  .st-table tfoot tr:first-child td { border-top: 1.5px solid #000; }
+  .st-table .st-bal td { font-size: 12pt; border-top: 1.5px solid #000; }
+  .st-pay { margin-top: 14px; font-size: 10pt; } .st-pay ul { margin: 4px 0 0; padding-left: 18px; }
+  .st-note { margin-top: 18px; padding-top: 8px; border-top: 1px solid #bbb; font-size: 9pt; color: #333; }
+}

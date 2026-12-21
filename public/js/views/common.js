@@ -1,5 +1,6 @@
 // Pieces used by more than one portal (owner, admin, parent).
 import { esc, money, pct, termLabel, badge, fmtDate, empty } from '../ui.js';
+import { SCHOOL } from '../school-info.js';
 
 export function ringHtml(paid, due, cleared) {
   const p = Math.max(0, Math.min(100, due > 0 ? (paid / due) * 100 : cleared ? 100 : 0));
@@ -18,6 +19,28 @@ export function ledgerHtml(rec) {
   return `<div class="ledger">${rows || '<div class="ledger-row"><span class="muted">No itemised charges recorded.</span></div>'}</div>
     <div class="ledger-total"><span>Paid <b class="money num">${money(rec.paid)}</b> of <b class="money num">${money(rec.due)}</b></span>
     <span class="${cleared ? 'cleared' : 'due'} money num">${bal < 0 ? money(-bal) + ' credit' : bal === 0 ? 'Fully paid' : money(bal) + ' due'}</span></div>`;
+}
+
+/**
+ * The printed fee statement. It is hidden on screen and only appears when the parent prints or saves as PDF.
+ * `accounts` is the same list the parent already sees under "How to pay"; it is printed only while a balance is owed.
+ */
+export function statementHtml(rec, student, accounts = []) {
+  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const bal = rec.balance || 0, started = (rec.due || 0) > 0 || (rec.paid || 0) > 0;
+  const verdict = bal < 0 ? `${money(-bal)} credit` : bal === 0 ? (started ? 'Fully paid' : 'No balance') : `${money(bal)} due`;
+  const rows = (rec.items || []).map((i) => `<tr><td>${esc(i.label)}</td><td class="r num">${money(i.amount)}</td></tr>`).join('') || '<tr><td colspan="2">No itemised charges recorded.</td></tr>';
+  return `<div class="print-only statement">
+    <header class="st-head"><img src="assets/logo.png" alt="" width="56" height="59">
+      <div class="st-school"><h2>${esc(SCHOOL.name)}</h2><p>${esc(SCHOOL.address)}</p><p>${esc(SCHOOL.phone)} · ${esc(SCHOOL.email)}</p></div>
+      <div class="st-title"><b>Fee statement</b><span>Printed ${esc(today)}</span></div></header>
+    <dl class="st-meta"><div><dt>Student</dt><dd>${esc(student.name)}</dd></div><div><dt>Class</dt><dd>${esc(rec.class || student.class || '')}</dd></div>
+      <div><dt>Session</dt><dd>${esc(rec.session)}</dd></div><div><dt>Term</dt><dd>${esc(termLabel(rec.term))}</dd></div></dl>
+    <table class="st-table"><thead><tr><th scope="col">Item</th><th scope="col" class="r">Amount</th></tr></thead><tbody>${rows}</tbody>
+      <tfoot><tr><td>Total billed</td><td class="r num">${money(rec.due)}</td></tr><tr><td>Paid so far</td><td class="r num">${money(rec.paid)}</td></tr><tr class="st-bal"><td>Balance</td><td class="r num">${verdict}</td></tr></tfoot></table>
+    ${bal > 0 && accounts.length ? `<div class="st-pay"><b>How to pay</b><ul>${accounts.map((a) => `<li>${esc(a.bank)} · ${esc(a.number)} · ${esc(a.name)}</li>`).join('')}</ul></div>` : ''}
+    <p class="st-note">This statement shows the records held by the school on ${esc(today)}. Payments made after that date are not included. For any question, please contact the school office on ${esc(SCHOOL.phone)}.</p>
+  </div>`;
 }
 
 /** Session history table from a student's records. */

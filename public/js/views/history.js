@@ -22,11 +22,11 @@ export async function historyView({ el, showTotals }) {
   let trend = '';
   if (showTotals) {
     const series = ledgers.map((l) => { const t = totalsOf(l.rows); return { label: `${l.session.slice(2, 4)}/${l.session.slice(7)} T${l.term}`, value: t.paid, value2: t.due, name2: 'Fees billed' }; });
-    trend = `<div class="card"><div class="card-head"><h3>Fees billed vs collected, every term</h3></div>${columnChart(series, { pairs: true, color: 'var(--chart-4)', color2: 'var(--line-strong)' })}
+    trend = `<div class="card"><div class="card-head"><h3>Fees billed vs collected, every term</h3></div>${columnChart(series, { pairs: true, name: 'Collected', caption: 'Fees billed and collected every term', color: 'var(--chart-4)', color2: 'var(--line-strong)' })}
       <div class="legend"><span><i style="background:var(--line-strong)"></i>Fees billed</span><span><i style="background:var(--chart-4)"></i>Collected</span></div></div>`;
   } else {
     const series = ledgers.map((l) => ({ label: `${l.session.slice(2, 4)}/${l.session.slice(7)} T${l.term}`, value: l.rows.length }));
-    trend = `<div class="card"><div class="card-head"><h3>Number of students per term</h3></div>${columnChart(series, { format: (v) => String(v), color: 'var(--chart-1)' })}</div>`;
+    trend = `<div class="card"><div class="card-head"><h3>Number of students per term</h3></div>${columnChart(series, { name: 'Students', caption: 'Students per term', format: (v) => String(v), color: 'var(--chart-1)' })}</div>`;
   }
   el.innerHTML = `<div class="page-head"><div><h2>Past sessions</h2><p>Choose a term to open its student list.</p></div></div><div class="stack">${trend}${sessions.map(sessionCard).join('')}</div>`;
   el.addEventListener('click', (e) => {
